@@ -287,7 +287,7 @@
         <li>要拍照的那台选 <b>拍照端</b>，点允许使用摄像头，记住屏幕上的 <b>6 位配对码</b>。</li>
         <li>另一台选 <b>控制端</b>，输入配对码点连接。</li>
         <li>连上后控制端就能看画面、选<b>静图 / 动图 / 视频</b>、选画幅和倒计时、切镜头、按快门，拍好的会传回控制端保存。</li>
-        <li><b>画质说明：</b>静图按摄像头给的最高分辨率原样抓取、JPEG 高质量保存，不缩小；视频高码率录制。网页相机的上限是浏览器给的视频流分辨率（页面上会标注），不等于原相机全像素。动图 GIF 本身会降质、尺寸会缩小一些，这是 GIF 格式的限制。</li>
+        <li><b>画质说明：</b>静图按摄像头给的最高分辨率原样抓取、JPEG 高质量保存，不缩小；视频高码率录制。网页相机的上限是浏览器给的视频流分辨率（页面上会标注），不等于原相机全像素。动图按长边 1080 高清合成、颜色按真实画面生成；GIF 最多 256 色，画质上限仍低于静图，这是 GIF 格式的限制。</li>
       </ol>
     </div>
 
@@ -310,7 +310,7 @@
       </div>
     </details>
 
-    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 全屏相机版 2026-12-26</p>
+    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 高清动图版 2026-12-26</p>
   </div>
 </section>
 
@@ -370,7 +370,7 @@
         <button id="btnCamSwitch" class="side-btn" type="button"><span class="ic">🔄</span>切镜头</button>
         <button id="btnCamCancel" class="side-btn" type="button" style="visibility:hidden"><span class="ic">✕</span>取消</button>
       </div>
-      <div class="quality-line"><span id="camQuality">画质：静图原分辨率抓取 · 视频高码率 · 动图 GIF 会降质缩小</span><button id="btnCamAudio" class="audio-btn" type="button">🔇 视频声音关</button></div>
+      <div class="quality-line"><span id="camQuality">画质：静图原分辨率抓取 · 视频高码率 · 动图长边1080高清合成</span><button id="btnCamAudio" class="audio-btn" type="button">🔇 视频声音关</button></div>
       <div id="camProgress" class="progress"><div class="bar"><div id="camProgressFill" class="fill"></div></div><div id="camProgressText" class="txt"></div></div>
       <div id="camThumbs" class="thumb-row"><span class="empty">还没拍，拍好的照片会出现在这里，点开可以保存</span></div>
     </div>
@@ -441,7 +441,7 @@
         <button id="btnCtrlSwitch" class="side-btn" type="button"><span class="ic">🔄</span>切镜头</button>
         <button id="btnCtrlCancel" class="side-btn" type="button" style="visibility:hidden"><span class="ic">✕</span>取消</button>
       </div>
-      <div class="quality-line"><span id="ctrlQuality">画质：静图原分辨率抓取 · 视频高码率 · 动图 GIF 会降质缩小</span><button id="btnCtrlAudio" class="audio-btn" type="button">🔇 视频声音关</button></div>
+      <div class="quality-line"><span id="ctrlQuality">画质：静图原分辨率抓取 · 视频高码率 · 动图长边1080高清合成</span><button id="btnCtrlAudio" class="audio-btn" type="button">🔇 视频声音关</button></div>
       <div id="ctrlProgress" class="progress"><div class="bar"><div id="ctrlProgressFill" class="fill"></div></div><div id="ctrlProgressText" class="txt"></div></div>
       <div id="ctrlThumbs" class="thumb-row"><span class="empty">还没拍，照片传回来后会出现在这里，点开可以保存</span></div>
     </div>
@@ -735,7 +735,7 @@ function setMode(m, fromRemote){
     if (S.role === 'camera') broadcastState();
     else if (S.role === 'control') ctrlSend({ type:'mode', mode:m });
     toast(m === 'photo' ? '已切到静图模式：原分辨率抓取，不缩小。'
-      : m === 'gif' ? '已切到动图模式：按快门录约2.5秒合成GIF（GIF会降质缩小），另附一张高清封面。'
+      : m === 'gif' ? '已切到动图模式：按快门录约2.5秒合成高清GIF（长边1080），另附一张高清封面。'
       : '已切到视频模式：点快门开始录制，再点停止，最长60秒，高码率不缩放。');
   }
 }
@@ -755,7 +755,7 @@ function updateQualityLine(resW, resH){
   var v = $('camVideo');
   var w = resW || v.videoWidth, h = resH || v.videoHeight;
   var res = (w && h) ? (w + '×' + h) : '';
-  var txt = '画质：静图原分辨率抓取不缩小 · 视频约10Mbps高码率 · 动图GIF会降质缩小' +
+  var txt = '画质：静图原分辨率抓取不缩小 · 视频约10Mbps高码率 · 动图长边1080高清合成' +
     (res ? ' · 当前摄像头流 ' + res + '（浏览器上限，不等于原相机全像素）' : '');
   $('camQuality').textContent = txt;
   $('ctrlQuality').textContent = txt;
@@ -1101,46 +1101,112 @@ function capturePhoto(){
   });
 }
 
-/* ---------- 动图 GIF：本地抓帧 + 合成 ---------- */
+/* ---------- 动图 GIF：本地抓帧 + 合成 ----------
+   调色板按真实画面生成（中位切分 256 色全局调色板），颜色不偏；
+   旧版固定 3-3-2 调色板蓝色只有 4 级，所以发黄、颗粒重。 */
 var BAYER = [0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5];
-function frameToIndices(canvas){
-  var ctx = canvas.getContext('2d');
-  var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  var d = img.data, w = canvas.width, h = canvas.height;
+function gifBuildPalette(frames){
+  // 从所有帧均匀采样约 8 万个像素做调色板，保色准、防帧间闪烁
+  var samples = [];
+  for (var f = 0; f < frames.length; f++) {
+    var d = frames[f].data, px = frames[f].width * frames[f].height;
+    var step = Math.max(1, Math.floor(px / 3200));
+    for (var p = 0; p < px; p += step) {
+      var i = p * 4;
+      samples.push([d[i], d[i+1], d[i+2]]);
+    }
+  }
+  function boxRange(box){
+    var mn = [255,255,255], mx = [0,0,0];
+    for (var i = 0; i < box.length; i++) for (var c = 0; c < 3; c++) {
+      if (box[i][c] < mn[c]) mn[c] = box[i][c];
+      if (box[i][c] > mx[c]) mx[c] = box[i][c];
+    }
+    var ranges = [mx[0]-mn[0], mx[1]-mn[1], mx[2]-mn[2]];
+    var ch = ranges[0] >= ranges[1] && ranges[0] >= ranges[2] ? 0 : (ranges[1] >= ranges[2] ? 1 : 2);
+    return { range: ranges[ch], channel: ch };
+  }
+  var boxes = [samples];
+  while (boxes.length < 256) {
+    var bi = -1, best = -1, bestCh = 0;
+    for (var b = 0; b < boxes.length; b++) {
+      if (boxes[b].length < 2) continue;
+      var info = boxRange(boxes[b]);
+      var score = info.range * Math.sqrt(boxes[b].length);
+      if (score > best) { best = score; bi = b; bestCh = info.channel; }
+    }
+    if (bi < 0) break;
+    var box = boxes.splice(bi, 1)[0];
+    box.sort(function(a, z){ return a[bestCh] - z[bestCh]; });
+    var mid = box.length >> 1;
+    boxes.push(box.slice(0, mid), box.slice(mid));
+  }
+  var palette = boxes.map(function(box){
+    var r = 0, g = 0, bl = 0;
+    for (var i = 0; i < box.length; i++) { r += box[i][0]; g += box[i][1]; bl += box[i][2]; }
+    var n = Math.max(1, box.length);
+    return [Math.round(r / n), Math.round(g / n), Math.round(bl / n)];
+  });
+  while (palette.length < 256) palette.push([0, 0, 0]);
+  return palette;
+}
+function frameToIndices(img, palette, cache){
+  var d = img.data, w = img.width, h = img.height;
   var out = new Uint8Array(w * h);
   for (var y = 0; y < h; y++) {
     var row = y * w;
     for (var x = 0; x < w; x++) {
       var i = (row + x) * 4;
-      var t = (BAYER[(y & 3) * 4 + (x & 3)] - 7.5) * 2.2;
+      // 弱有序抖动（±6）：只柔化色带，不再颗粒满屏
+      var t = (BAYER[(y & 3) * 4 + (x & 3)] - 7.5) * 0.8;
       var r = d[i] + t, g = d[i+1] + t, b = d[i+2] + t;
       if (r < 0) r = 0; else if (r > 255) r = 255;
       if (g < 0) g = 0; else if (g > 255) g = 255;
       if (b < 0) b = 0; else if (b > 255) b = 255;
-      out[row + x] = ((r >> 5) << 5) | ((g >> 5) << 2) | (b >> 6);
+      var key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+      var idx = cache[key];
+      if (idx < 0) {
+        // 人眼加权距离找最近色，保色准
+        var qr = (r >> 3) * 8 + 4, qg = (g >> 3) * 8 + 4, qb = (b >> 3) * 8 + 4;
+        var bd = Infinity; idx = 0;
+        for (var p = 0; p < 256; p++) {
+          var dr = qr - palette[p][0], dg = qg - palette[p][1], db = qb - palette[p][2];
+          var dist = dr * dr * 0.30 + dg * dg * 0.59 + db * db * 0.11;
+          if (dist < bd) { bd = dist; idx = p; }
+        }
+        cache[key] = idx;
+      }
+      out[row + x] = idx;
     }
   }
   return out;
 }
 function gifLzw(indices){
+  // 类型数组哈希表 + 预分配输出，1080 长边 25 帧合成不卡太久
   var CLEAR = 256, EOI = 257;
-  var out = [], cur = 0, curBits = 0;
-  var codeSize, nextCode, dict;
-  function reset(){ dict = new Map(); nextCode = 258; codeSize = 9; }
+  var out = new Uint8Array(indices.length * 2 + 1024), outLen = 0;
+  var cur = 0, curBits = 0, codeSize = 9, nextCode = 258;
+  var tKey = new Int32Array(32768), tVal = new Int32Array(32768);
   function emit(code){
     cur |= code << curBits; curBits += codeSize;
-    while (curBits >= 8) { out.push(cur & 255); cur >>= 8; curBits -= 8; }
+    while (curBits >= 8) { out[outLen++] = cur & 255; cur >>= 8; curBits -= 8; }
   }
+  function reset(){ tKey.fill(0); nextCode = 258; codeSize = 9; }
   reset(); emit(CLEAR);
   var prefix = indices[0];
   for (var i = 1; i < indices.length; i++) {
     var k = indices[i];
-    var key = prefix * 256 + k;
-    var found = dict.get(key);
-    if (found !== undefined) { prefix = found; continue; }
+    var key = (prefix << 8) | k;
+    var slot = ((key * 2654435761) >>> 17) & 32767;
+    var found = -1;
+    while (tKey[slot] !== 0) {
+      if (tKey[slot] === key + 1) { found = tVal[slot]; break; }
+      slot = (slot + 1) & 32767;
+    }
+    if (found >= 0) { prefix = found; continue; }
     emit(prefix);
     if (nextCode < 4096) {
-      dict.set(key, nextCode++);
+      tKey[slot] = key + 1; tVal[slot] = nextCode++;
       if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
     } else {
       emit(CLEAR); reset();
@@ -1148,35 +1214,32 @@ function gifLzw(indices){
     prefix = k;
   }
   emit(prefix); emit(EOI);
-  if (curBits > 0) out.push(cur & 255);
-  return out;
+  if (curBits > 0) out[outLen++] = cur & 255;
+  return out.subarray(0, outLen);
 }
 async function encodeGif(frames, w, h, delayCs, onProgress){
-  var bytes = [];
-  function pushStr(str){ for (var i = 0; i < str.length; i++) bytes.push(str.charCodeAt(i)); }
-  function push16(n){ bytes.push(n & 255, (n >> 8) & 255); }
-  pushStr('GIF89a'); push16(w); push16(h);
-  bytes.push(0xF7, 0, 0);
-  for (var i = 0; i < 256; i++) {
-    bytes.push(((i >> 5) & 7) * 255 / 7 | 0, ((i >> 2) & 7) * 255 / 7 | 0, (i & 3) * 255 / 3 | 0);
-  }
-  pushStr('\x21\xFF\x0BNETSCAPE2.0\x03\x01\x00\x00\x00');
+  var palette = gifBuildPalette(frames);
+  var cache = new Int16Array(32768); cache.fill(-1);
+  var head = [0x47,0x49,0x46,0x38,0x39,0x61, w & 255, (w >> 8) & 255, h & 255, (h >> 8) & 255, 0xF7, 0, 0];
+  for (var i = 0; i < 256; i++) head.push(palette[i][0], palette[i][1], palette[i][2]);
+  var loop = [0x21,0xFF,0x0B,0x4E,0x45,0x54,0x53,0x43,0x41,0x50,0x45,0x32,0x2E,0x30,0x03,0x01,0x00,0x00,0x00];
+  var parts = [new Uint8Array(head), new Uint8Array(loop)];
   for (var f = 0; f < frames.length; f++) {
-    bytes.push(0x21, 0xF9, 0x04, 0x00, delayCs & 255, (delayCs >> 8) & 255, 0x00, 0x00);
-    bytes.push(0x2C); push16(0); push16(0); push16(w); push16(h); bytes.push(0x00);
-    bytes.push(8);
-    var data = gifLzw(frames[f]);
+    parts.push(new Uint8Array([
+      0x21, 0xF9, 0x04, 0x00, delayCs & 255, (delayCs >> 8) & 255, 0x00, 0x00,
+      0x2C, 0, 0, 0, 0, w & 255, (w >> 8) & 255, h & 255, (h >> 8) & 255, 0x00, 8
+    ]));
+    var data = gifLzw(frameToIndices(frames[f], palette, cache));
     for (var j = 0; j < data.length; j += 255) {
-      var chunk = data.slice(j, j + 255);
-      bytes.push(chunk.length);
-      for (var k = 0; k < chunk.length; k++) bytes.push(chunk[k]);
+      var chunk = data.subarray(j, Math.min(j + 255, data.length));
+      parts.push(new Uint8Array([chunk.length]), chunk);
     }
-    bytes.push(0x00);
+    parts.push(new Uint8Array([0x00]));
     if (onProgress) onProgress(Math.round((f + 1) / frames.length * 100));
     await wait(0);
   }
-  bytes.push(0x3B);
-  return new Blob([new Uint8Array(bytes)], { type:'image/gif' });
+  parts.push(new Uint8Array([0x3B]));
+  return new Blob(parts, { type:'image/gif' });
 }
 function setRecBadge(kind, show, text){
   var badge = $(kind === 'cam' ? 'camRec' : 'ctrlRec');
@@ -1192,7 +1255,7 @@ async function shootGif(token){
   var cover = await capturePhoto();
   doFlash('camFlash'); camSend({ type:'flash' });
   var c = cropRect(video.videoWidth, video.videoHeight);
-  var scale = Math.min(1, 720 / Math.max(c.sw, c.sh));
+  var scale = Math.min(1, 1080 / Math.max(c.sw, c.sh));
   var gw = Math.max(2, Math.round(c.sw * scale)), gh = Math.max(2, Math.round(c.sh * scale));
   var canvas = document.createElement('canvas'); canvas.width = gw; canvas.height = gh;
   var FRAMES = 25, frames = [];
@@ -1202,7 +1265,7 @@ async function shootGif(token){
     for (var i = 0; i < FRAMES; i++) {
       if (token !== S.shootToken) throw new Error('已取消这次动图。');
       drawCropped(canvas, gw, gh);
-      frames.push(frameToIndices(canvas));
+      frames.push(canvas.getContext('2d').getImageData(0, 0, gw, gh));
       setProgress('cam', Math.round((i + 1) / FRAMES * 60), '动图录制中 ' + ((i + 1) / 10).toFixed(1) + ' / 2.5 秒');
       await wait(100);
     }
