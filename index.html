@@ -310,7 +310,7 @@
       </div>
     </details>
 
-    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 高清动图版 2026-12-26</p>
+    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 动图速度版 2026-12-26</p>
   </div>
 </section>
 
@@ -1258,23 +1258,28 @@ async function shootGif(token){
   var scale = Math.min(1, 1080 / Math.max(c.sw, c.sh));
   var gw = Math.max(2, Math.round(c.sw * scale)), gh = Math.max(2, Math.round(c.sh * scale));
   var canvas = document.createElement('canvas'); canvas.width = gw; canvas.height = gh;
-  var FRAMES = 25, frames = [];
+  var FRAMES = 20, INTERVAL = 125, frames = [], frameTimes = [];
   setRecBadge('cam', true, '动图录制中…');
   camSend({ type:'recording', on:true, label:'动图录制中…' });
+  var t0 = performance.now();
   try {
     for (var i = 0; i < FRAMES; i++) {
       if (token !== S.shootToken) throw new Error('已取消这次动图。');
+      var target = t0 + i * INTERVAL, now = performance.now();
+      if (target > now) await wait(target - now);
       drawCropped(canvas, gw, gh);
       frames.push(canvas.getContext('2d').getImageData(0, 0, gw, gh));
-      setProgress('cam', Math.round((i + 1) / FRAMES * 60), '动图录制中 ' + ((i + 1) / 10).toFixed(1) + ' / 2.5 秒');
-      await wait(100);
+      frameTimes.push(performance.now() - t0);
+      setProgress('cam', Math.round((i + 1) / FRAMES * 60), '动图录制中 ' + ((i + 1) * INTERVAL / 1000).toFixed(1) + ' / 2.5 秒');
     }
   } finally {
     setRecBadge('cam', false);
     camSend({ type:'recording', on:false });
   }
+  var spanMs = frameTimes.length > 1 ? (frameTimes[frameTimes.length - 1] - frameTimes[0]) : INTERVAL * (FRAMES - 1);
+  var delayCs = Math.max(10, Math.round(spanMs / Math.max(1, frames.length - 1) / 10));
   setProgress('cam', 65, '正在合成动图…');
-  var gif = await encodeGif(frames, gw, gh, 10, function(pct){
+  var gif = await encodeGif(frames, gw, gh, delayCs, function(pct){
     setProgress('cam', 65 + Math.round(pct * 0.3), '正在合成动图 ' + pct + '%');
   });
   var gifName = stampName('gif'), coverName = stampName('jpg');
