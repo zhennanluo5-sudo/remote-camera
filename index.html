@@ -189,6 +189,8 @@
   .full{position:fixed;inset:0;height:100dvh;background:#000;overflow:hidden}
   .full.active{display:block}
   .stage{position:absolute;inset:0}
+  .stage video{object-fit:cover}
+  .frame-outline{border:none;border-radius:0;box-shadow:0 0 0 9999px rgba(0,0,0,.34)}
   @media (min-width:760px){.stage{max-width:none}}
   .topbar{position:absolute;top:0;left:0;right:0;z-index:20;
     padding:calc(8px + env(safe-area-inset-top,0px)) 12px 22px;
@@ -678,7 +680,7 @@ function layoutFrame(kind){
   var video=$(kind==='cam'?'camVideo':'remoteVideo'), frame=$(kind==='cam'?'camFrame':'ctrlFrame'), grid=$(kind==='cam'?'camGrid':'ctrlGrid');
   var stage=video.parentElement, sw=stage.clientWidth, sh=stage.clientHeight;
   if(!sw||!sh) return;
-  var vw=video.videoWidth||9, vh=video.videoHeight||16, scale=Math.min(sw/vw,sh/vh);
+  var vw=video.videoWidth||9, vh=video.videoHeight||16, scale=Math.max(sw/vw,sh/vh);
   var dw=vw*scale, dh=vh*scale, dx=(sw-dw)/2, dy=(sh-dh)/2;
   var ratio=ASPECTS[S.aspect], fw=dw, fh=dh;
   if(ratio){ if(dw/dh>ratio){fw=dh*ratio;}else{fh=dw/ratio;} }
@@ -699,7 +701,7 @@ function setAspect(a,fromRemote){
   if(!fromRemote){
     if(S.role==='camera'){broadcastState();}
     else if(S.role==='control'){ctrlSend({type:'aspect',aspect:a});}
-    toast('画幅已切换为 '+(a==='original'?'原始全画幅':a)+'，预览框里就是拍到的范围。');
+    toast('画幅已切换为 '+(a==='original'?'原始全画幅':a)+'，没被压暗的范围就是拍到的。');
   }
 }
 ['camAspectSeg','ctrlAspectSeg'].forEach(function(id){
