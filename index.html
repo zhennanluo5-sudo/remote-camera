@@ -310,7 +310,7 @@
       </div>
     </details>
 
-    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 动图速度版 2026-12-26</p>
+    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 存相册版 2026-12-26</p>
   </div>
 </section>
 
@@ -451,10 +451,10 @@
 <!-- 照片查看 / 保存 -->
 <div id="photoSheet" class="sheet" role="dialog" aria-label="查看照片">
   <div class="img-wrap"><img id="sheetImg" alt="拍好的照片" /><video id="sheetVideo" controls playsinline loop style="display:none"></video></div>
-  <p class="hint" id="sheetHint">点下面按钮保存；苹果上也可以<b>长按图片</b>，选「存储到照片」存进相册。</p>
+  <p class="hint" id="sheetHint">点「保存到相册」，在弹出的菜单里选「存储到照片 / 保存到相册」就直接进相册。</p>
   <div class="actions">
-    <a id="sheetSave" class="big-btn" href="#" download="远程相机照片.jpg">保存照片</a>
-    <button id="btnSheetShare" class="ghost-btn" type="button">分享 / 存到相册</button>
+    <button id="sheetSave" class="big-btn" type="button">保存到相册</button>
+    <button id="btnSheetShare" class="ghost-btn" type="button">下载文件</button>
     <button id="btnSheetClose" class="ghost-btn" type="button">关闭</button>
   </div>
 </div>
@@ -638,28 +638,38 @@ function openSheet(item){
   else { try { sv.pause(); sv.removeAttribute('src'); sv.load(); } catch(e){} $('sheetImg').src = item.url; }
   var ext = (item.name.match(/\.(\w+)$/) || [])[1] || '';
   $('sheetHint').innerHTML = '这是' + kindLabel(item.kind) + (ext ? '（.' + ext + ' 格式）' : '') +
-    '，大小 ' + fmtSize(item.blob.size) + '。点下面按钮保存；苹果上也可以<b>长按' +
-    (isVideo ? '视频' : '图片') + '</b>存进相册，动图长按保存后在相册里会动。';
-  var save = $('sheetSave'); save.href = item.url; save.setAttribute('download', item.name);
-  save.textContent = '保存' + kindLabel(item.kind);
-  $('btnSheetShare').style.display = (navigator.share) ? 'block' : 'none';
+    '，大小 ' + fmtSize(item.blob.size) + '。点「保存到相册」，在弹出菜单里选<b>「存储到照片 / 保存到相册」</b>就直接进相册。';
+  $('sheetSave').textContent = '保存到相册';
+  $('btnSheetShare').style.display = 'block';
   $('photoSheet').classList.add('show');
 }
 $('btnSheetClose').addEventListener('click', function(){
   $('photoSheet').classList.remove('show');
   try { $('sheetVideo').pause(); } catch(e){}
 });
-$('sheetSave').addEventListener('click', function(){ toast('正在保存…苹果上如果没存进相册，长按上面的图片选「存储到照片」。'); });
-$('btnSheetShare').addEventListener('click', function(){
-  if (!sheetItem) return;
-  var file;
-  try { file = new File([sheetItem.blob], sheetItem.name, { type: sheetItem.blob.type || 'image/jpeg' }); } catch(e){ file = null; }
-  if (file && navigator.canShare && navigator.canShare({ files:[file] })) {
-    navigator.share({ files:[file] }).catch(function(){ toast('没分享成功，可以长按图片保存到相册。'); });
-  } else if (navigator.share) {
-    toast('这个浏览器不能直接分享照片，长按上面的图片就能存到相册。');
+function downloadItem(item){
+  var a = document.createElement('a');
+  a.href = item.url; a.download = item.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('已开始下载，下载完在相册或文件里找。');
+}
+function saveToAlbum(item){
+  if (!item) return;
+  var file = null;
+  try { file = new File([item.blob], item.name, { type: item.blob.type || 'image/jpeg' }); } catch(e){}
+  if (file && navigator.share && navigator.canShare && navigator.canShare({ files:[file] })) {
+    navigator.share({ files:[file] }).then(function(){
+      toast('好啦，去相册看看。');
+    }).catch(function(err){
+      if (err && err.name === 'AbortError') return;
+      downloadItem(item);
+    });
+  } else {
+    downloadItem(item);
   }
-});
+}
+$('sheetSave').addEventListener('click', function(){ saveToAlbum(sheetItem); });
+$('btnSheetShare').addEventListener('click', function(){ if (sheetItem) downloadItem(sheetItem); });
 
 /* ---------- 倒计时分段按钮 ---------- */
 function bindSeg(segId, onPick){
