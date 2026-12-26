@@ -78,6 +78,19 @@
   .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
   .frame-outline{position:absolute;border:2px solid rgba(255,255,255,.9);border-radius:4px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.55);z-index:2}
   .aspect-seg button{font-size:13.5px;min-height:36px;padding:0 2px}
+  .rec-badge{position:absolute;top:10px;left:10px;z-index:6;background:rgba(180,20,40,.88);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;display:none;align-items:center;gap:7px}
+  .rec-badge.show{display:flex}
+  .rec-badge i{width:10px;height:10px;border-radius:50%;background:#fff;animation:recBlink 1s infinite}
+  @keyframes recBlink{50%{opacity:.25}}
+  .quality-line{display:flex;align-items:center;gap:8px;color:#8a8a9c;font-size:12px;line-height:1.5;margin-top:8px}
+  .quality-line span{flex:1}
+  .audio-btn{flex:0 0 auto;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:34px;font-size:12.5px;color:var(--muted)}
+  .audio-btn.on{color:#fff;border-color:var(--pink);background:rgba(255,92,138,.25)}
+  .shutter.recording{border-radius:26px;background:#e02040}
+  .thumb{position:relative}
+  .thumb video{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .kind{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:10.5px;line-height:1.6}
+  .sheet video{max-width:100%;max-height:100%;border-radius:14px}
   .code-pill{position:absolute;top:10px;right:10px;z-index:6;background:rgba(12,12,18,.75);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:0 14px;min-height:36px;font-size:13px;display:none}
   .code-pill.show{display:block}
   .stage video.mirror{transform:scaleX(-1)}
@@ -199,7 +212,8 @@
       <ol>
         <li>要拍照的那台选 <b>拍照端</b>，点允许使用摄像头，记住屏幕上的 <b>6 位配对码</b>。</li>
         <li>另一台选 <b>控制端</b>，输入配对码点连接。</li>
-        <li>连上后控制端就能看画面、选倒计时、切镜头、按快门，照片会传回控制端保存。</li>
+        <li>连上后控制端就能看画面、选<b>静图 / 动图 / 视频</b>、选画幅和倒计时、切镜头、按快门，拍好的会传回控制端保存。</li>
+        <li><b>画质说明：</b>静图按摄像头给的最高分辨率原样抓取、JPEG 高质量保存，不缩小；视频高码率录制。网页相机的上限是浏览器给的视频流分辨率（页面上会标注），不等于原相机全像素。动图 GIF 本身会降质、尺寸会缩小一些，这是 GIF 格式的限制。</li>
       </ol>
     </div>
 
@@ -222,7 +236,7 @@
       </div>
     </details>
 
-    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 画幅版 2026-12-26</p>
+    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 动图视频版 2026-12-26</p>
   </div>
 </section>
 
@@ -236,6 +250,7 @@
     <video id="camVideo" autoplay playsinline muted></video>
     <div id="camFrame" class="frame-outline"></div>
     <div id="camGrid" class="grid-overlay"></div>
+    <div id="camRec" class="rec-badge"><i></i><span id="camRecText">录制中</span></div>
     <button id="btnShowCode" class="code-pill" type="button">配对码</button>
     <div id="camFlash" class="flash"></div>
     <div id="camCountdown" class="countdown"></div>
@@ -256,6 +271,11 @@
   </div>
   <div class="controls">
     <div class="controls-inner">
+      <div class="seg" id="camModeSeg" role="group" aria-label="模式">
+        <button type="button" data-mode="photo" class="on">📷 静图</button>
+        <button type="button" data-mode="gif">🎞️ 动图</button>
+        <button type="button" data-mode="video">🎥 视频</button>
+      </div>
       <div class="seg aspect-seg" id="camAspectSeg" role="group" aria-label="画幅">
         <button type="button" data-aspect="original">原始</button>
         <button type="button" data-aspect="9:16" class="on">9:16</button>
@@ -276,6 +296,7 @@
         <button id="btnCamSwitch" class="side-btn" type="button"><span class="ic">🔄</span>切镜头</button>
         <button id="btnCamCancel" class="side-btn" type="button" style="visibility:hidden"><span class="ic">✕</span>取消</button>
       </div>
+      <div class="quality-line"><span id="camQuality">画质：静图原分辨率抓取 · 视频高码率 · 动图 GIF 会降质缩小</span><button id="btnCamAudio" class="audio-btn" type="button">🔇 视频声音关</button></div>
       <div id="camProgress" class="progress"><div class="bar"><div id="camProgressFill" class="fill"></div></div><div id="camProgressText" class="txt"></div></div>
       <div id="camThumbs" class="thumb-row"><span class="empty">还没拍，拍好的照片会出现在这里，点开可以保存</span></div>
     </div>
@@ -309,6 +330,7 @@
     <video id="remoteVideo" autoplay playsinline muted></video>
     <div id="ctrlFrame" class="frame-outline"></div>
     <div id="ctrlGrid" class="grid-overlay"></div>
+    <div id="ctrlRec" class="rec-badge"><i></i><span id="ctrlRecText">录制中</span></div>
     <div id="ctrlFlash" class="flash"></div>
     <div id="ctrlCountdown" class="countdown"></div>
     <div id="ctrlWaiting" class="center-msg show">
@@ -320,6 +342,11 @@
   </div>
   <div class="controls">
     <div class="controls-inner">
+      <div class="seg" id="ctrlModeSeg" role="group" aria-label="模式">
+        <button type="button" data-mode="photo" class="on">📷 静图</button>
+        <button type="button" data-mode="gif">🎞️ 动图</button>
+        <button type="button" data-mode="video">🎥 视频</button>
+      </div>
       <div class="seg aspect-seg" id="ctrlAspectSeg" role="group" aria-label="画幅">
         <button type="button" data-aspect="original">原始</button>
         <button type="button" data-aspect="9:16" class="on">9:16</button>
@@ -340,6 +367,7 @@
         <button id="btnCtrlSwitch" class="side-btn" type="button"><span class="ic">🔄</span>切镜头</button>
         <button id="btnCtrlCancel" class="side-btn" type="button" style="visibility:hidden"><span class="ic">✕</span>取消</button>
       </div>
+      <div class="quality-line"><span id="ctrlQuality">画质：静图原分辨率抓取 · 视频高码率 · 动图 GIF 会降质缩小</span><button id="btnCtrlAudio" class="audio-btn" type="button">🔇 视频声音关</button></div>
       <div id="ctrlProgress" class="progress"><div class="bar"><div id="ctrlProgressFill" class="fill"></div></div><div id="ctrlProgressText" class="txt"></div></div>
       <div id="ctrlThumbs" class="thumb-row"><span class="empty">还没拍，照片传回来后会出现在这里，点开可以保存</span></div>
     </div>
@@ -348,8 +376,8 @@
 
 <!-- 照片查看 / 保存 -->
 <div id="photoSheet" class="sheet" role="dialog" aria-label="查看照片">
-  <div class="img-wrap"><img id="sheetImg" alt="拍好的照片" /></div>
-  <p class="hint">点下面按钮保存；苹果上也可以<b>长按图片</b>，选「存储到照片」存进相册。</p>
+  <div class="img-wrap"><img id="sheetImg" alt="拍好的照片" /><video id="sheetVideo" controls playsinline loop style="display:none"></video></div>
+  <p class="hint" id="sheetHint">点下面按钮保存；苹果上也可以<b>长按图片</b>，选「存储到照片」存进相册。</p>
   <div class="actions">
     <a id="sheetSave" class="big-btn" href="#" download="远程相机照片.jpg">保存照片</a>
     <button id="btnSheetShare" class="ghost-btn" type="button">分享 / 存到相册</button>
@@ -462,7 +490,10 @@ var S = {
   ctrlBusy: false, ctrlPhotos: [], remoteFacing: 'environment',
   remoteTorchSupported: false, remoteTorchOn: false, connecting: false,
   /* 心跳 */
-  heartbeat: null, lastPong: 0, aspect: '9:16'
+  heartbeat: null, lastPong: 0, aspect: '9:16', mode: 'photo',
+  recording: false, recStart: 0, recTimer: null, recorder: null, recChunks: [],
+  recCanvas: null, recDrawTimer: null, audioOn: false, audioStream: null,
+  remoteRecording: false, remoteMode: 'photo', remoteAudioOn: false, gifBusy: false
 };
 function stopHeartbeat(){ if (S.heartbeat) { clearInterval(S.heartbeat); S.heartbeat = null; } }
 function startHeartbeat(sendFn, onStale){
@@ -474,9 +505,20 @@ function startHeartbeat(sendFn, onStale){
 }
 
 /* ---------- 照片画廊 / 保存 ---------- */
+function kindOf(name, blob){
+  if (/\.gif$/i.test(name) || (blob && blob.type === 'image/gif')) return 'gif';
+  if (/\.(mp4|webm|mov)$/i.test(name) || (blob && /^video\//.test(blob.type))) return 'video';
+  return 'photo';
+}
+function kindLabel(k){ return k === 'gif' ? '动图' : (k === 'video' ? '视频' : '静图'); }
+function fmtSize(n){
+  if (!n) return '';
+  if (n >= 1048576) return (n/1048576).toFixed(1) + ' MB';
+  return Math.max(1, Math.round(n/1024)) + ' KB';
+}
 function addPhoto(list, containerId, blob, name){
   var url = URL.createObjectURL(blob);
-  var item = { blob: blob, url: url, name: name };
+  var item = { blob: blob, url: url, name: name, kind: kindOf(name, blob) };
   list.unshift(item);
   renderThumbs(list, containerId);
   return item;
@@ -491,13 +533,22 @@ function renderThumbs(list, containerId){
     box.appendChild(span); return;
   }
   var label = document.createElement('span'); label.className = 'empty';
-  label.textContent = '已拍 ' + list.length + ' 张，点开保存：';
+  label.textContent = '已拍 ' + list.length + ' 个，点开保存：';
   box.appendChild(label);
   list.forEach(function(item){
     var b = document.createElement('button'); b.type = 'button'; b.className = 'thumb';
     b.setAttribute('aria-label', '查看并保存这张照片');
-    var img = document.createElement('img'); img.src = item.url; img.alt = '拍好的照片缩略图';
-    b.appendChild(img);
+    if (item.kind === 'video') {
+      var v = document.createElement('video');
+      v.src = item.url; v.muted = true; v.playsInline = true; v.preload = 'metadata';
+      b.appendChild(v);
+    } else {
+      var img = document.createElement('img'); img.src = item.url; img.alt = '拍好的缩略图';
+      b.appendChild(img);
+    }
+    var tag = document.createElement('span'); tag.className = 'kind';
+    tag.textContent = kindLabel(item.kind);
+    b.appendChild(tag);
     b.addEventListener('click', function(){ openSheet(item); });
     box.appendChild(b);
   });
@@ -505,17 +556,30 @@ function renderThumbs(list, containerId){
 var sheetItem = null;
 function openSheet(item){
   sheetItem = item;
-  $('sheetImg').src = item.url;
+  var isVideo = item.kind === 'video';
+  $('sheetImg').style.display = isVideo ? 'none' : 'block';
+  var sv = $('sheetVideo');
+  sv.style.display = isVideo ? 'block' : 'none';
+  if (isVideo) { sv.src = item.url; var pp = sv.play(); if (pp && pp.catch) pp.catch(function(){}); }
+  else { try { sv.pause(); sv.removeAttribute('src'); sv.load(); } catch(e){} $('sheetImg').src = item.url; }
+  var ext = (item.name.match(/\.(\w+)$/) || [])[1] || '';
+  $('sheetHint').innerHTML = '这是' + kindLabel(item.kind) + (ext ? '（.' + ext + ' 格式）' : '') +
+    '，大小 ' + fmtSize(item.blob.size) + '。点下面按钮保存；苹果上也可以<b>长按' +
+    (isVideo ? '视频' : '图片') + '</b>存进相册，动图长按保存后在相册里会动。';
   var save = $('sheetSave'); save.href = item.url; save.setAttribute('download', item.name);
+  save.textContent = '保存' + kindLabel(item.kind);
   $('btnSheetShare').style.display = (navigator.share) ? 'block' : 'none';
   $('photoSheet').classList.add('show');
 }
-$('btnSheetClose').addEventListener('click', function(){ $('photoSheet').classList.remove('show'); });
+$('btnSheetClose').addEventListener('click', function(){
+  $('photoSheet').classList.remove('show');
+  try { $('sheetVideo').pause(); } catch(e){}
+});
 $('sheetSave').addEventListener('click', function(){ toast('正在保存…苹果上如果没存进相册，长按上面的图片选「存储到照片」。'); });
 $('btnSheetShare').addEventListener('click', function(){
   if (!sheetItem) return;
   var file;
-  try { file = new File([sheetItem.blob], sheetItem.name, { type:'image/jpeg' }); } catch(e){ file = null; }
+  try { file = new File([sheetItem.blob], sheetItem.name, { type: sheetItem.blob.type || 'image/jpeg' }); } catch(e){ file = null; }
   if (file && navigator.canShare && navigator.canShare({ files:[file] })) {
     navigator.share({ files:[file] }).catch(function(){ toast('没分享成功，可以长按图片保存到相册。'); });
   } else if (navigator.share) {
@@ -554,6 +618,7 @@ window.addEventListener('resize',layoutFrames);
 window.addEventListener('orientationchange',function(){setTimeout(layoutFrames,300);});
 function setAspect(a,fromRemote){
   if(!(a in ASPECTS)) return;
+  if(S.recording||S.remoteRecording){ if(!fromRemote) toast('正在录视频，停止后再切换画幅。'); return; }
   S.aspect=a;
   ['camAspectSeg','ctrlAspectSeg'].forEach(function(id){
     $(id).querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-aspect')===a);});
@@ -575,6 +640,54 @@ function setAspect(a,fromRemote){
   $(id).addEventListener('resize',layoutFrames);
 });
 bindSeg('ctrlDelaySeg', function(d){ S.ctrlDelay = d; });
+
+/* ---------- 模式：静图 / 动图 / 视频（两端同步） ---------- */
+var MODE_LABEL = { photo:'静图', gif:'动图', video:'视频' };
+function updateShutterUI(){
+  $('btnCamShoot').classList.toggle('recording', !!S.recording);
+  $('btnCtrlShoot').classList.toggle('recording', !!S.remoteRecording);
+  $('btnCamShoot').setAttribute('aria-label', S.mode === 'video' ? (S.recording ? '停止录制' : '开始录制') : '拍照');
+  $('btnCtrlShoot').setAttribute('aria-label', S.mode === 'video' ? (S.remoteRecording ? '停止录制' : '开始录制') : '远程拍照');
+}
+function setMode(m, fromRemote){
+  if (!MODE_LABEL[m]) return;
+  if (S.recording || S.remoteRecording) { toast('正在录视频，先停止录制再切换模式。'); return; }
+  S.mode = m; S.remoteMode = m;
+  ['camModeSeg','ctrlModeSeg'].forEach(function(id){
+    $(id).querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-mode') === m); });
+  });
+  updateShutterUI();
+  if (!fromRemote) {
+    if (S.role === 'camera') broadcastState();
+    else if (S.role === 'control') ctrlSend({ type:'mode', mode:m });
+    toast(m === 'photo' ? '已切到静图模式：原分辨率抓取，不缩小。'
+      : m === 'gif' ? '已切到动图模式：按快门录约2.5秒合成GIF（GIF会降质缩小），另附一张高清封面。'
+      : '已切到视频模式：点快门开始录制，再点停止，最长60秒，高码率不缩放。');
+  }
+}
+['camModeSeg','ctrlModeSeg'].forEach(function(id){
+  $(id).querySelectorAll('button').forEach(function(btn){
+    btn.addEventListener('click', function(){ setMode(btn.getAttribute('data-mode'), false); });
+  });
+});
+function updateAudioUI(){
+  var on = S.role === 'camera' ? S.audioOn : S.remoteAudioOn;
+  ['btnCamAudio','btnCtrlAudio'].forEach(function(id){
+    $(id).textContent = on ? '🔊 视频声音开' : '🔇 视频声音关';
+    $(id).classList.toggle('on', !!on);
+  });
+}
+function updateQualityLine(resW, resH){
+  var v = $('camVideo');
+  var w = resW || v.videoWidth, h = resH || v.videoHeight;
+  var res = (w && h) ? (w + '×' + h) : '';
+  var txt = '画质：静图原分辨率抓取不缩小 · 视频约10Mbps高码率 · 动图GIF会降质缩小' +
+    (res ? ' · 当前摄像头流 ' + res + '（浏览器上限，不等于原相机全像素）' : '');
+  $('camQuality').textContent = txt;
+  $('ctrlQuality').textContent = txt;
+}
+$('camVideo').addEventListener('loadedmetadata', function(){ updateQualityLine(); });
+$('camVideo').addEventListener('resize', function(){ updateQualityLine(); });
 
 function showCountdown(elId, n){
   var el = $(elId);
@@ -599,7 +712,9 @@ function camSend(msg){
 }
 function broadcastState(){
   camSend({ type:'state', facing:S.facing, torchSupported:S.torchSupported,
-            torchOn:S.torchOn, busy:S.busy, aspect:S.aspect });
+            torchOn:S.torchOn, busy:S.busy, aspect:S.aspect, mode:S.mode,
+            recording:S.recording, audioOn:S.audioOn,
+            resW: $('camVideo').videoWidth || 0, resH: $('camVideo').videoHeight || 0 });
   $('camTorchLabel').textContent = S.torchSupported ? (S.torchOn ? '闪光灯开' : '闪光灯') : '闪光灯';
   $('btnCamTorch').classList.toggle('on', !!S.torchOn);
 }
@@ -635,6 +750,7 @@ function cameraErrorText(err){
 
 async function openCameraStream(facing){
   var attempts = [
+    { video:{ facingMode:{ ideal:facing }, width:{ ideal:3840 }, height:{ ideal:2160 }, frameRate:{ ideal:30 } }, audio:false },
     { video:{ facingMode:{ ideal:facing }, width:{ ideal:1920 }, height:{ ideal:1080 } }, audio:false },
     { video:{ facingMode:{ ideal:facing } }, audio:false },
     { video:true, audio:false }
@@ -751,7 +867,11 @@ function handleCamData(msg){
   if (!msg || !msg.type) return;
   if (msg.type === 'ping') { camSend({ type:'pong', t: msg.t }); return; }
   if (msg.type === 'pong') { S.lastPong = Date.now(); return; }
-  if (msg.type === 'shoot') { shoot(typeof msg.delay === 'number' ? msg.delay : 0, 'remote'); return; }
+  if (msg.type === 'mode') { setMode(msg.mode, true); toast('控制端切到' + (MODE_LABEL[msg.mode]||'') + '模式了。'); broadcastState(); return; }
+  if (msg.type === 'audio') { setAudio(!!msg.on); return; }
+  if (msg.type === 'video-start') { if (msg.mode) setMode(msg.mode, true); startVideoWithDelay(typeof msg.delay === 'number' ? msg.delay : 0); return; }
+  if (msg.type === 'video-stop') { stopVideoRecording(); return; }
+  if (msg.type === 'shoot') { if (msg.mode && msg.mode !== S.mode) setMode(msg.mode, true); shoot(typeof msg.delay === 'number' ? msg.delay : 0, 'remote'); return; }
   if (msg.type === 'cancel-shoot') { cancelShoot(); toast('控制端取消了这次拍照。'); return; }
   if (msg.type === 'switch-camera') { switchCamera(); return; }
   if (msg.type === 'torch') { setTorch(!!msg.on); return; }
@@ -760,6 +880,7 @@ function handleCamData(msg){
 }
 
 async function switchCamera(){
+  if (S.recording) { toast('正在录视频，停止后再切镜头。'); camSend({ type:'notice', text:'拍照端正在录视频，停止后再切镜头。' }); return; }
   if (S.busy) { toast('正在拍照，拍完再切镜头。'); camSend({ type:'notice', text:'拍照端正在拍照，拍完再切镜头。' }); return; }
   var target = S.facing === 'environment' ? 'user' : 'environment';
   toast('正在切换到' + (target === 'user' ? '前置' : '后置') + '镜头…');
@@ -845,6 +966,7 @@ async function shoot(delay, source){
       camSend({ type:'countdown', seconds:0 });
     }
     $('btnCamCancel').style.visibility = 'hidden';
+    if (S.mode === 'gif') { await shootGif(token); return; }
     var blob = await capturePhoto();
     doFlash('camFlash');
     camSend({ type:'flash' });
@@ -852,7 +974,7 @@ async function shoot(delay, source){
     addPhoto(S.camPhotos, 'camThumbs', blob, name);
     if (S.camConn && S.camConn.open) {
       setStatus('cam', '拍好了，正在把照片传给控制端…', true);
-      await sendPhotoChunks(blob, name);
+      await sendFileChunks(blob, name, { label:'静图' });
       setStatus('cam', '已连接，照片已传给控制端', true);
       toast('拍好了，照片已传到控制端。');
     } else {
@@ -871,30 +993,311 @@ async function shoot(delay, source){
   }
 }
 
+function cropRect(w, h){
+  var ratio = ASPECTS[S.aspect], sx=0, sy=0, sw=w, sh=h;
+  if (ratio) { if (w/h > ratio) { sw=Math.round(h*ratio); sx=Math.round((w-sw)/2); } else { sh=Math.round(w/ratio); sy=Math.round((h-sh)/2); } }
+  return { sx:sx, sy:sy, sw:sw, sh:sh };
+}
+function drawCropped(canvas, outW, outH){
+  var video = $('camVideo');
+  var w = video.videoWidth, h = video.videoHeight;
+  if (!w || !h) return false;
+  var c = cropRect(w, h);
+  if (canvas.width !== outW) canvas.width = outW;
+  if (canvas.height !== outH) canvas.height = outH;
+  var ctx = canvas.getContext('2d');
+  ctx.save();
+  if (S.facing === 'user') { ctx.translate(outW, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(video, c.sx, c.sy, c.sw, c.sh, 0, 0, outW, outH);
+  ctx.restore();
+  return true;
+}
 function capturePhoto(){
   return new Promise(function(resolve, reject){
     var video = $('camVideo');
     var w = video.videoWidth, h = video.videoHeight;
     if (!w || !h) { reject(new Error('画面还没准备好，等画面出来再按快门。')); return; }
-    var ratio = ASPECTS[S.aspect], sx=0, sy=0, sw=w, sh=h;
-    if (ratio) { if (w/h > ratio) { sw=Math.round(h*ratio); sx=Math.round((w-sw)/2); } else { sh=Math.round(w/ratio); sy=Math.round((h-sh)/2); } }
-    var maxSide = 2560;
-    var scale = Math.min(1, maxSide / Math.max(sw, sh));
+    var c = cropRect(w, h);
+    /* 静图不缩小：按摄像头流的原始裁切尺寸输出，JPEG 高质量 0.95 */
     var canvas = document.createElement('canvas');
-    canvas.width = Math.round(sw * scale); canvas.height = Math.round(sh * scale);
-    var ctx = canvas.getContext('2d');
-    if (S.facing === 'user') {
-      ctx.translate(canvas.width, 0); ctx.scale(-1, 1);
-    }
-    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    if (!drawCropped(canvas, c.sw, c.sh)) { reject(new Error('画面还没准备好，等画面出来再按快门。')); return; }
     canvas.toBlob(function(blob){
       if (blob) resolve(blob); else reject(new Error('照片生成失败，再拍一次试试。'));
-    }, 'image/jpeg', 0.92);
+    }, 'image/jpeg', 0.95);
   });
 }
 
-/* 照片 JPEG 分片回传控制端 */
-async function sendPhotoChunks(blob, name){
+/* ---------- 动图 GIF：本地抓帧 + 合成 ---------- */
+var BAYER = [0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5];
+function frameToIndices(canvas){
+  var ctx = canvas.getContext('2d');
+  var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  var d = img.data, w = canvas.width, h = canvas.height;
+  var out = new Uint8Array(w * h);
+  for (var y = 0; y < h; y++) {
+    var row = y * w;
+    for (var x = 0; x < w; x++) {
+      var i = (row + x) * 4;
+      var t = (BAYER[(y & 3) * 4 + (x & 3)] - 7.5) * 2.2;
+      var r = d[i] + t, g = d[i+1] + t, b = d[i+2] + t;
+      if (r < 0) r = 0; else if (r > 255) r = 255;
+      if (g < 0) g = 0; else if (g > 255) g = 255;
+      if (b < 0) b = 0; else if (b > 255) b = 255;
+      out[row + x] = ((r >> 5) << 5) | ((g >> 5) << 2) | (b >> 6);
+    }
+  }
+  return out;
+}
+function gifLzw(indices){
+  var CLEAR = 256, EOI = 257;
+  var out = [], cur = 0, curBits = 0;
+  var codeSize, nextCode, dict;
+  function reset(){ dict = new Map(); nextCode = 258; codeSize = 9; }
+  function emit(code){
+    cur |= code << curBits; curBits += codeSize;
+    while (curBits >= 8) { out.push(cur & 255); cur >>= 8; curBits -= 8; }
+  }
+  reset(); emit(CLEAR);
+  var prefix = indices[0];
+  for (var i = 1; i < indices.length; i++) {
+    var k = indices[i];
+    var key = prefix * 256 + k;
+    var found = dict.get(key);
+    if (found !== undefined) { prefix = found; continue; }
+    emit(prefix);
+    if (nextCode < 4096) {
+      dict.set(key, nextCode++);
+      if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
+    } else {
+      emit(CLEAR); reset();
+    }
+    prefix = k;
+  }
+  emit(prefix); emit(EOI);
+  if (curBits > 0) out.push(cur & 255);
+  return out;
+}
+async function encodeGif(frames, w, h, delayCs, onProgress){
+  var bytes = [];
+  function pushStr(str){ for (var i = 0; i < str.length; i++) bytes.push(str.charCodeAt(i)); }
+  function push16(n){ bytes.push(n & 255, (n >> 8) & 255); }
+  pushStr('GIF89a'); push16(w); push16(h);
+  bytes.push(0xF7, 0, 0);
+  for (var i = 0; i < 256; i++) {
+    bytes.push(((i >> 5) & 7) * 255 / 7 | 0, ((i >> 2) & 7) * 255 / 7 | 0, (i & 3) * 255 / 3 | 0);
+  }
+  pushStr('\x21\xFF\x0BNETSCAPE2.0\x03\x01\x00\x00\x00');
+  for (var f = 0; f < frames.length; f++) {
+    bytes.push(0x21, 0xF9, 0x04, 0x00, delayCs & 255, (delayCs >> 8) & 255, 0x00, 0x00);
+    bytes.push(0x2C); push16(0); push16(0); push16(w); push16(h); bytes.push(0x00);
+    bytes.push(8);
+    var data = gifLzw(frames[f]);
+    for (var j = 0; j < data.length; j += 255) {
+      var chunk = data.slice(j, j + 255);
+      bytes.push(chunk.length);
+      for (var k = 0; k < chunk.length; k++) bytes.push(chunk[k]);
+    }
+    bytes.push(0x00);
+    if (onProgress) onProgress(Math.round((f + 1) / frames.length * 100));
+    await wait(0);
+  }
+  bytes.push(0x3B);
+  return new Blob([new Uint8Array(bytes)], { type:'image/gif' });
+}
+function setRecBadge(kind, show, text){
+  var badge = $(kind === 'cam' ? 'camRec' : 'ctrlRec');
+  badge.classList.toggle('show', !!show);
+  if (text) $(kind === 'cam' ? 'camRecText' : 'ctrlRecText').textContent = text;
+}
+function stampName(ext){
+  return '远程相机-' + new Date().toISOString().replace(/[:.]/g,'-').slice(0,19) + '.' + ext;
+}
+async function shootGif(token){
+  var video = $('camVideo');
+  if (!video.videoWidth) throw new Error('画面还没准备好，等画面出来再按快门。');
+  var cover = await capturePhoto();
+  doFlash('camFlash'); camSend({ type:'flash' });
+  var c = cropRect(video.videoWidth, video.videoHeight);
+  var scale = Math.min(1, 720 / Math.max(c.sw, c.sh));
+  var gw = Math.max(2, Math.round(c.sw * scale)), gh = Math.max(2, Math.round(c.sh * scale));
+  var canvas = document.createElement('canvas'); canvas.width = gw; canvas.height = gh;
+  var FRAMES = 25, frames = [];
+  setRecBadge('cam', true, '动图录制中…');
+  camSend({ type:'recording', on:true, label:'动图录制中…' });
+  try {
+    for (var i = 0; i < FRAMES; i++) {
+      if (token !== S.shootToken) throw new Error('已取消这次动图。');
+      drawCropped(canvas, gw, gh);
+      frames.push(frameToIndices(canvas));
+      setProgress('cam', Math.round((i + 1) / FRAMES * 60), '动图录制中 ' + ((i + 1) / 10).toFixed(1) + ' / 2.5 秒');
+      await wait(100);
+    }
+  } finally {
+    setRecBadge('cam', false);
+    camSend({ type:'recording', on:false });
+  }
+  setProgress('cam', 65, '正在合成动图…');
+  var gif = await encodeGif(frames, gw, gh, 10, function(pct){
+    setProgress('cam', 65 + Math.round(pct * 0.3), '正在合成动图 ' + pct + '%');
+  });
+  var gifName = stampName('gif'), coverName = stampName('jpg');
+  addPhoto(S.camPhotos, 'camThumbs', gif, gifName);
+  addPhoto(S.camPhotos, 'camThumbs', cover, coverName);
+  if (S.camConn && S.camConn.open) {
+    setStatus('cam', '动图做好了（' + fmtSize(gif.size) + '），正在传给控制端…', true);
+    await sendFileChunks(gif, gifName, { label:'动图' });
+    await sendFileChunks(cover, coverName, { label:'封面照片', noOpen:true });
+    setStatus('cam', '已连接，动图已传给控制端', true);
+    toast('动图做好了（' + fmtSize(gif.size) + '），已传到控制端，还附了一张高清封面。');
+  } else {
+    setProgress('cam', null);
+    toast('动图做好了（' + fmtSize(gif.size) + '），点下面缩略图可以保存。');
+  }
+}
+
+/* ---------- 视频录制：画幅裁切 canvas 流 + 高码率 ---------- */
+async function setAudio(on){
+  if (on && !S.audioStream) {
+    try {
+      S.audioStream = await navigator.mediaDevices.getUserMedia({ audio:true, video:false });
+    } catch(e) {
+      S.audioOn = false; updateAudioUI(); broadcastState();
+      var t = '麦克风没打开，视频先无声录制。想带声音就允许麦克风权限再开。';
+      toast(t); camSend({ type:'notice', text:t });
+      return;
+    }
+  }
+  S.audioOn = !!on;
+  updateAudioUI(); broadcastState();
+  var label = on ? '视频声音已打开，录制时会带声音。' : '视频声音已关闭，无声录制。';
+  toast(label); camSend({ type:'notice', text:label });
+}
+function pickVideoMime(){
+  if (!window.MediaRecorder) return '';
+  var candidates = [
+    'video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4',
+    'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'
+  ];
+  for (var i = 0; i < candidates.length; i++) {
+    try { if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i]; } catch(e){}
+  }
+  return '';
+}
+async function startVideoWithDelay(delay){
+  if (S.recording || S.busy) { toast('正在忙，稍等一下。'); return; }
+  if (!S.stream) { toast('摄像头还没打开，先点「再试一次」。'); return; }
+  if (!window.MediaRecorder) {
+    var t = '这台手机的浏览器不支持网页录视频，换 Safari（苹果）或 Chrome（安卓）新版再试。';
+    toast(t); camSend({ type:'notice', text:t }); return;
+  }
+  var token = ++S.shootToken;
+  if (delay > 0) {
+    S.busy = true; broadcastState();
+    $('btnCamCancel').style.visibility = 'visible';
+    for (var s = delay; s >= 1; s--) {
+      if (token !== S.shootToken) { S.busy = false; broadcastState(); return; }
+      showCountdown('camCountdown', s);
+      camSend({ type:'countdown', seconds:s });
+      await wait(1000);
+    }
+    showCountdown('camCountdown', 0);
+    camSend({ type:'countdown', seconds:0 });
+    $('btnCamCancel').style.visibility = 'hidden';
+    S.busy = false;
+  }
+  if (token !== S.shootToken) return;
+  startVideoRecording();
+}
+function startVideoRecording(){
+  var video = $('camVideo');
+  if (!video.videoWidth) { toast('画面还没准备好，等画面出来再录。'); return; }
+  var c = cropRect(video.videoWidth, video.videoHeight);
+  var canvas = document.createElement('canvas');
+  canvas.width = c.sw; canvas.height = c.sh; /* 原始裁切尺寸，不缩放 */
+  S.recCanvas = canvas;
+  drawCropped(canvas, c.sw, c.sh);
+  var stream;
+  try { stream = canvas.captureStream(30); }
+  catch(e) { toast('这台手机的浏览器不支持网页录视频，换个浏览器再试。'); return; }
+  if (S.audioOn && S.audioStream) {
+    S.audioStream.getAudioTracks().forEach(function(t){ stream.addTrack(t); });
+  }
+  var mime = pickVideoMime();
+  var opts = { videoBitsPerSecond: 10000000, audioBitsPerSecond: 128000 };
+  if (mime) opts.mimeType = mime;
+  var recorder;
+  try { recorder = new MediaRecorder(stream, opts); }
+  catch(e) {
+    try { recorder = new MediaRecorder(stream); }
+    catch(e2) { toast('录制没启动成功，换个浏览器再试。'); return; }
+  }
+  S.recorder = recorder; S.recChunks = [];
+  recorder.ondataavailable = function(ev){ if (ev.data && ev.data.size) S.recChunks.push(ev.data); };
+  recorder.onstop = function(){ finishVideoRecording(); };
+  S.recDrawTimer = setInterval(function(){ drawCropped(canvas, c.sw, c.sh); }, 33);
+  recorder.start(1000);
+  S.recording = true; S.recStart = Date.now();
+  updateShutterUI(); broadcastState();
+  var ext = /mp4/.test(recorder.mimeType || mime) ? 'MP4' : 'WebM';
+  setRecBadge('cam', true, '录制中 0:00');
+  camSend({ type:'recording', on:true, label:'录制中 0:00' });
+  toast('开始录制了（' + ext + '，约10Mbps高码率，' + c.sw + '×' + c.sh + '），再点快门停止，最长60秒。');
+  camSend({ type:'notice', text:'开始录制了（' + ext + ' 高码率），再点快门停止，最长60秒。' });
+  S.recTimer = setInterval(function(){
+    var sec = Math.floor((Date.now() - S.recStart) / 1000);
+    var label = '录制中 ' + Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+    setRecBadge('cam', true, label);
+    camSend({ type:'recording', on:true, label:label });
+    if (sec >= 60) { toast('已录满60秒，自动停止。'); stopVideoRecording(); }
+  }, 500);
+}
+function stopVideoRecording(){
+  if (!S.recording || !S.recorder) return;
+  S.recording = false;
+  if (S.recTimer) { clearInterval(S.recTimer); S.recTimer = null; }
+  if (S.recDrawTimer) { clearInterval(S.recDrawTimer); S.recDrawTimer = null; }
+  setRecBadge('cam', true, '正在处理视频…');
+  camSend({ type:'recording', on:true, label:'正在处理视频…' });
+  updateShutterUI();
+  try { S.recorder.stop(); } catch(e){ finishVideoRecording(); }
+}
+async function finishVideoRecording(){
+  var mime = (S.recorder && S.recorder.mimeType) || 'video/webm';
+  var ext = /mp4/.test(mime) ? 'mp4' : 'webm';
+  var blob = new Blob(S.recChunks, { type: mime.split(';')[0] });
+  S.recorder = null; S.recChunks = []; S.recCanvas = null;
+  setRecBadge('cam', false);
+  camSend({ type:'recording', on:false });
+  updateShutterUI();
+  if (!blob.size) {
+    broadcastState();
+    toast('这段视频没录上，再试一次。');
+    camSend({ type:'notice', text:'这段视频没录上，再试一次。' });
+    return;
+  }
+  var name = stampName(ext);
+  addPhoto(S.camPhotos, 'camThumbs', blob, name);
+  S.busy = true; broadcastState();
+  try {
+    if (S.camConn && S.camConn.open) {
+      setStatus('cam', '视频录好了（' + fmtSize(blob.size) + '），正在传给控制端…', true);
+      await sendFileChunks(blob, name, { label:'视频' });
+      setStatus('cam', '已连接，视频已传给控制端', true);
+      toast('视频已传到控制端（' + fmtSize(blob.size) + '，.' + ext + ' 格式）。');
+    } else {
+      toast('视频录好了（' + fmtSize(blob.size) + '，.' + ext + '），点下面缩略图保存。');
+    }
+  } catch(err) {
+    toast('视频传输出了点问题，点缩略图可以先在这台保存。');
+  } finally {
+    S.busy = false; broadcastState();
+  }
+}
+
+/* 文件分片回传控制端（静图 / 动图 / 视频共用） */
+async function sendFileChunks(blob, name, opts){
+  opts = opts || {};
+  var label = opts.label || '照片';
   var dataUrl = await new Promise(function(resolve, reject){
     var reader = new FileReader();
     reader.onload = function(){ resolve(reader.result); };
@@ -902,28 +1305,33 @@ async function sendPhotoChunks(blob, name){
     reader.readAsDataURL(blob);
   });
   var base64 = String(dataUrl).split(',')[1] || '';
-  var CHUNK = 48000;
+  var CHUNK = 128000;
   var total = Math.max(1, Math.ceil(base64.length / CHUNK));
   var id = 'p' + Date.now() + '-' + Math.floor(Math.random() * 100000);
-  camSend({ type:'photo-start', id:id, name:name, size:blob.size, totalChunks:total });
+  camSend({ type:'photo-start', id:id, name:name, size:blob.size, totalChunks:total, mime:blob.type || '', kind:kindOf(name, blob), noOpen:!!opts.noOpen, label:label });
   for (var i = 0; i < total; i++) {
     camSend({ type:'photo-chunk', id:id, index:i, data: base64.slice(i * CHUNK, (i + 1) * CHUNK) });
     setProgress('cam', Math.round((i + 1) / total * 100),
-      '正在把照片传给控制端 ' + Math.round((i + 1) / total * 100) + '%');
+      '正在把' + label + '传给控制端 ' + Math.round((i + 1) / total * 100) + '%（共 ' + fmtSize(blob.size) + '）');
     /* 等发送缓冲降下来再发下一片，避免堵死 */
     var guard = 0;
-    while (S.camConn && S.camConn.dataChannel && S.camConn.dataChannel.bufferedAmount > 1048576 && guard++ < 100) {
+    while (S.camConn && S.camConn.dataChannel && S.camConn.dataChannel.bufferedAmount > 4194304 && guard++ < 200) {
       await wait(60);
     }
     if (i % 8 === 7) await wait(0);
   }
   camSend({ type:'photo-end', id:id });
-  setProgress('cam', 100, '照片已传给控制端');
+  setProgress('cam', 100, label + '已传给控制端');
   setTimeout(function(){ setProgress('cam', null); }, 2500);
 }
 
 function cleanupCamera(){
   stopHeartbeat();
+  if (S.recTimer) { clearInterval(S.recTimer); S.recTimer = null; }
+  if (S.recDrawTimer) { clearInterval(S.recDrawTimer); S.recDrawTimer = null; }
+  if (S.recorder) { try { S.recorder.onstop = null; S.recorder.stop(); } catch(e){} S.recorder = null; }
+  S.recording = false; setRecBadge('cam', false); updateShutterUI();
+  if (S.audioStream) { S.audioStream.getTracks().forEach(function(t){ t.stop(); }); S.audioStream = null; }
   S.shootToken++; S.busy = false;
   if (S.camCall) { try { S.camCall.close(); } catch(e){} S.camCall = null; }
   if (S.camConn) { try { S.camConn.close(); } catch(e){} S.camConn = null; }
@@ -1082,11 +1490,16 @@ function handleCtrlData(msg){
     S.remoteTorchSupported = !!msg.torchSupported;
     S.remoteTorchOn = !!msg.torchOn;
     S.ctrlBusy = !!msg.busy;
+    if (msg.mode && msg.mode !== S.mode) setMode(msg.mode, true);
+    S.remoteRecording = !!msg.recording;
+    S.remoteAudioOn = !!msg.audioOn;
+    updateAudioUI(); updateShutterUI();
+    if (msg.resW && msg.resH) updateQualityLine(msg.resW, msg.resH);
     if (msg.aspect && msg.aspect !== S.aspect) setAspect(msg.aspect,true);
     $('remoteVideo').classList.toggle('mirror', S.remoteFacing === 'user');
     $('ctrlTorchLabel').textContent = S.remoteTorchOn ? '闪光灯开' : '闪光灯';
     $('btnCtrlTorch').classList.toggle('on', !!S.remoteTorchOn);
-    $('btnCtrlShoot').disabled = !!msg.busy;
+    $('btnCtrlShoot').disabled = !!msg.busy && !S.remoteRecording;
     if (!msg.busy) $('btnCtrlCancel').style.visibility = 'hidden';
     if (facingChanged) setStatus('ctrl', '已连接 · ' + (S.remoteFacing === 'user' ? '前置镜头' : '后置镜头'), true);
     return;
@@ -1099,12 +1512,19 @@ function handleCtrlData(msg){
   }
   if (msg.type === 'flash') {
     doFlash('ctrlFlash');
-    setStatus('ctrl', '拍好了，照片正在传回来…', true);
+    setStatus('ctrl', S.mode === 'gif' ? '动图录制中…' : '拍好了，正在传回来…', true);
+    return;
+  }
+  if (msg.type === 'recording') {
+    setRecBadge('ctrl', !!msg.on, msg.label || '录制中');
+    if (!msg.on) S.remoteRecording = false;
+    updateShutterUI();
     return;
   }
   if (msg.type === 'photo-start') {
-    incomingPhotos[msg.id] = { name: msg.name || '远程相机照片.jpg', total: msg.totalChunks || 1, chunks: [], received: 0 };
-    setProgress('ctrl', 0, '正在接收照片 0%');
+    incomingPhotos[msg.id] = { name: msg.name || '远程相机照片.jpg', total: msg.totalChunks || 1, chunks: [], received: 0,
+      mime: msg.mime || '', kind: msg.kind || 'photo', noOpen: !!msg.noOpen, label: msg.label || '照片', size: msg.size || 0 };
+    setProgress('ctrl', 0, '正在接收' + (msg.label || '照片') + ' 0%' + (msg.size ? '（共 ' + fmtSize(msg.size) + '）' : ''));
     return;
   }
   if (msg.type === 'photo-chunk') {
@@ -1113,7 +1533,7 @@ function handleCtrlData(msg){
     if (inc.chunks[msg.index] === undefined) inc.received++;
     inc.chunks[msg.index] = msg.data;
     var pct = Math.round(inc.received / inc.total * 100);
-    setProgress('ctrl', pct, '正在接收照片 ' + pct + '%');
+    setProgress('ctrl', pct, '正在接收' + inc.label + ' ' + pct + '%' + (inc.size ? '（共 ' + fmtSize(inc.size) + '）' : ''));
     return;
   }
   if (msg.type === 'photo-end') {
@@ -1125,16 +1545,16 @@ function handleCtrlData(msg){
       var binary = atob(base64);
       var bytes = new Uint8Array(binary.length);
       for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      var blob = new Blob([bytes], { type:'image/jpeg' });
+      var blob = new Blob([bytes], { type: done.mime || 'image/jpeg' });
       var item = addPhoto(S.ctrlPhotos, 'ctrlThumbs', blob, done.name);
-      setProgress('ctrl', 100, '照片已传回来，点缩略图保存');
+      setProgress('ctrl', 100, done.label + '已传回来，点缩略图保存');
       setTimeout(function(){ setProgress('ctrl', null); }, 3000);
-      setStatus('ctrl', '照片已传回来，点缩略图保存', true);
-      toast('照片传回来了，点开就能保存到相册。');
-      openSheet(item);
+      setStatus('ctrl', done.label + '已传回来，点缩略图保存', true);
+      toast(done.label + '传回来了（' + fmtSize(blob.size) + '），点开就能保存到相册。');
+      if (!done.noOpen) openSheet(item);
     } catch(e) {
       setProgress('ctrl', null);
-      toast('照片接收出了点问题，再拍一次试试。');
+      toast('接收出了点问题，再拍一次试试。');
     }
     return;
   }
@@ -1150,6 +1570,7 @@ function cleanupControlPeer(){
 }
 function cleanupControl(){
   cleanupControlPeer();
+  S.remoteRecording = false; setRecBadge('ctrl', false); updateShutterUI();
   showCountdown('ctrlCountdown', 0);
   setProgress('ctrl', null);
   finishConnectAttempt();
@@ -1179,7 +1600,13 @@ $('btnCopyCode').addEventListener('click', function(){
     toast('配对码是 ' + code + '，照着输就行。');
   }
 });
-$('btnCamShoot').addEventListener('click', function(){ shoot(S.camDelay, 'local'); });
+$('btnCamShoot').addEventListener('click', function(){
+  if (S.mode === 'video') {
+    if (S.recording) stopVideoRecording();
+    else startVideoWithDelay(S.camDelay);
+  } else shoot(S.camDelay, 'local');
+});
+$('btnCamAudio').addEventListener('click', function(){ setAudio(!S.audioOn); });
 $('btnCamCancel').addEventListener('click', function(){
   cancelShoot(); camSend({ type:'notice', text:'拍照端取消了这次拍照。' }); toast('已取消这次拍照。');
 });
@@ -1207,7 +1634,25 @@ $('btnCtrlExit').addEventListener('click', function(){
   cleanupControl(); showScreen('screenHome'); toast('已断开，回到首页。');
 });
 $('btnCtrlShoot').addEventListener('click', function(){
-  if (!ctrlSend({ type:'shoot', delay:S.ctrlDelay })) {
+  if (S.mode === 'video') {
+    if (S.remoteRecording) {
+      if (!ctrlSend({ type:'video-stop' })) { toast('还没连上拍照端，先断开重新连接。'); return; }
+      toast('已通知拍照端停止录制，视频马上传回来。');
+      return;
+    }
+    if (!ctrlSend({ type:'video-start', delay:S.ctrlDelay, mode:S.mode })) {
+      toast('还没连上拍照端，先断开重新输配对码连接。'); return;
+    }
+    if (S.ctrlDelay > 0) {
+      showCountdown('ctrlCountdown', S.ctrlDelay);
+      $('btnCtrlCancel').style.visibility = 'visible';
+      toast('已通知拍照端，倒计时 ' + S.ctrlDelay + ' 秒后开始录制。');
+    } else {
+      toast('已通知拍照端开始录制，再点快门停止，最长60秒。');
+    }
+    return;
+  }
+  if (!ctrlSend({ type:'shoot', delay:S.ctrlDelay, mode:S.mode })) {
     toast('还没连上拍照端，先断开重新输配对码连接。'); return;
   }
   $('btnCtrlShoot').disabled = true;
@@ -1216,9 +1661,13 @@ $('btnCtrlShoot').addEventListener('click', function(){
     $('btnCtrlCancel').style.visibility = 'visible';
     toast('已通知拍照端，倒计时 ' + S.ctrlDelay + ' 秒后拍。');
   } else {
-    toast('已通知拍照端拍照，照片马上传回来。');
+    toast(S.mode === 'gif' ? '已通知拍照端录动图，约2.5秒后合成传回来。' : '已通知拍照端拍照，照片马上传回来。');
   }
   setTimeout(function(){ if (!S.ctrlBusy) $('btnCtrlShoot').disabled = false; }, 1200);
+});
+$('btnCtrlAudio').addEventListener('click', function(){
+  if (!ctrlSend({ type:'audio', on: !S.remoteAudioOn })) { toast('还没连上拍照端，先断开重新连接。'); return; }
+  toast(S.remoteAudioOn ? '正在关视频声音…' : '正在开视频声音，拍照端会请求麦克风权限…');
 });
 $('btnCtrlCancel').addEventListener('click', function(){
   ctrlSend({ type:'cancel-shoot' });
