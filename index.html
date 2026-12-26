@@ -190,7 +190,7 @@
   .full.active{display:block}
   .stage{position:absolute;inset:0}
   .stage video{object-fit:cover}
-  .frame-outline{border:none;border-radius:0;box-shadow:0 0 0 9999px rgba(0,0,0,.34)}
+  .frame-outline{border:none;border-radius:0;box-shadow:none}
   @media (min-width:760px){.stage{max-width:none}}
   .topbar{position:absolute;top:0;left:0;right:0;z-index:20;
     padding:calc(8px + env(safe-area-inset-top,0px)) 12px 22px;
@@ -680,12 +680,12 @@ function layoutFrame(kind){
   var video=$(kind==='cam'?'camVideo':'remoteVideo'), frame=$(kind==='cam'?'camFrame':'ctrlFrame'), grid=$(kind==='cam'?'camGrid':'ctrlGrid');
   var stage=video.parentElement, sw=stage.clientWidth, sh=stage.clientHeight;
   if(!sw||!sh) return;
-  var vw=video.videoWidth||9, vh=video.videoHeight||16, scale=Math.max(sw/vw,sh/vh);
-  var dw=vw*scale, dh=vh*scale, dx=(sw-dw)/2, dy=(sh-dh)/2;
-  var ratio=ASPECTS[S.aspect], fw=dw, fh=dh;
-  if(ratio){ if(dw/dh>ratio){fw=dh*ratio;}else{fh=dw/ratio;} }
-  var fx=dx+(dw-fw)/2, fy=dy+(dh-fh)/2;
-  [frame,grid].forEach(function(el){el.style.left=fx+'px';el.style.top=fy+'px';el.style.width=fw+'px';el.style.height=fh+'px';});
+  var vw=video.videoWidth||9, vh=video.videoHeight||16;
+  var ratio=ASPECTS[S.aspect]||(vw/vh);
+  var fw=sw, fh=sw/ratio;
+  if(fh>sh){fh=sh;fw=sh*ratio;}
+  var fx=(sw-fw)/2, fy=(sh-fh)/2;
+  [video,frame,grid].forEach(function(el){el.style.left=fx+'px';el.style.top=fy+'px';el.style.width=fw+'px';el.style.height=fh+'px';el.style.right='auto';el.style.bottom='auto';});
 }
 function layoutFrames(){layoutFrame('cam');layoutFrame('ctrl');}
 window.addEventListener('resize',layoutFrames);
@@ -701,7 +701,7 @@ function setAspect(a,fromRemote){
   if(!fromRemote){
     if(S.role==='camera'){broadcastState();}
     else if(S.role==='control'){ctrlSend({type:'aspect',aspect:a});}
-    toast('画幅已切换为 '+(a==='original'?'原始全画幅':a)+'，没被压暗的范围就是拍到的。');
+    toast('画幅已切换为 '+(a==='original'?'原始全画幅':a)+'，画面就是拍到的范围。');
   }
 }
 ['camAspectSeg','ctrlAspectSeg'].forEach(function(id){
