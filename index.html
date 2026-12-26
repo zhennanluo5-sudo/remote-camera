@@ -75,9 +75,13 @@
   .exit-btn{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
     padding:0 16px;font-size:14px;min-height:40px;flex:0 0 auto}
   .stage{position:relative;flex:1;background:#000;overflow:hidden;min-height:0}
-  .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+  .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+  .frame-outline{position:absolute;border:2px solid rgba(255,255,255,.9);border-radius:4px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.55);z-index:2}
+  .aspect-seg button{font-size:13.5px;min-height:36px;padding:0 2px}
+  .code-pill{position:absolute;top:10px;right:10px;z-index:6;background:rgba(12,12,18,.75);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:0 14px;min-height:36px;font-size:13px;display:none}
+  .code-pill.show{display:block}
   .stage video.mirror{transform:scaleX(-1)}
-  .grid-overlay{position:absolute;inset:0;pointer-events:none;display:none;
+  .grid-overlay{position:absolute;pointer-events:none;display:none;z-index:3;
     background:
       linear-gradient(to right,transparent calc(33.33% - .5px),rgba(255,255,255,.45) calc(33.33% - .5px),rgba(255,255,255,.45) calc(33.33% + .5px),transparent calc(33.33% + .5px)),
       linear-gradient(to right,transparent calc(66.66% - .5px),rgba(255,255,255,.45) calc(66.66% - .5px),rgba(255,255,255,.45) calc(66.66% + .5px),transparent calc(66.66% + .5px)),
@@ -91,17 +95,17 @@
     font-size:130px;font-weight:800;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.65);pointer-events:none}
   .countdown.show{display:flex}
   .code-card{position:absolute;left:16px;right:16px;top:16px;background:rgba(12,12,18,.82);
-    border:1px solid rgba(255,255,255,.16);border-radius:var(--radius);padding:16px;text-align:center;
+    border:1px solid rgba(255,255,255,.16);border-radius:var(--radius);padding:12px;text-align:center;max-width:360px;margin:0 auto;z-index:6;
     backdrop-filter:blur(8px)}
   .code-card .tip{font-size:14.5px;color:#e8e8f0;line-height:1.6}
-  .code-card .code{font-size:52px;font-weight:800;letter-spacing:10px;margin:6px 0 2px;text-indent:10px}
+  .code-card .code{font-size:40px;font-weight:800;letter-spacing:10px;margin:6px 0 2px;text-indent:10px}
   .code-card .tip2{font-size:13px;color:var(--muted)}
   .code-card button{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
     padding:0 18px;font-size:14px;min-height:40px;margin-top:10px}
-  .center-msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:22px}
+  .center-msg{position:absolute;left:0;right:0;top:0;display:none;align-items:flex-start;justify-content:center;padding:12px;z-index:6}
   .center-msg.show{display:flex}
-  .center-msg .box{background:rgba(18,18,26,.94);border:1px solid var(--line);border-radius:var(--radius);
-    padding:22px;max-width:440px;width:100%;text-align:left}
+  .center-msg .box{background:rgba(18,18,26,.94);border:1px solid var(--line);border-radius:16px;
+    padding:14px 16px;max-width:440px;width:100%;text-align:left}
   .center-msg h2{margin:0 0 10px;font-size:20px}
   .center-msg p{color:var(--muted);font-size:14.5px;line-height:1.75;margin:0 0 14px;white-space:pre-line}
   .big-btn{display:block;width:100%;background:linear-gradient(145deg,var(--pink),var(--pink-dark));
@@ -163,6 +167,7 @@
     .stage{max-width:860px;width:100%;margin:0 auto}
     .code-card{left:50%;right:auto;transform:translateX(-50%);width:460px}
   }
+  @media (max-height:520px){.code-card{padding:8px}.code-card .code{font-size:30px}.code-card .tip{font-size:13px}.controls{padding-top:6px}.seg{margin-bottom:6px}.shutter{width:60px;height:60px}.thumb-row{display:none}}
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
   }
@@ -217,7 +222,7 @@
       </div>
     </details>
 
-    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 2026-12-26</p>
+    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 画幅版 2026-12-26</p>
   </div>
 </section>
 
@@ -229,7 +234,9 @@
   </div>
   <div class="stage">
     <video id="camVideo" autoplay playsinline muted></video>
+    <div id="camFrame" class="frame-outline"></div>
     <div id="camGrid" class="grid-overlay"></div>
+    <button id="btnShowCode" class="code-pill" type="button">配对码</button>
     <div id="camFlash" class="flash"></div>
     <div id="camCountdown" class="countdown"></div>
     <div id="camCodeCard" class="code-card" style="display:none">
@@ -249,6 +256,14 @@
   </div>
   <div class="controls">
     <div class="controls-inner">
+      <div class="seg aspect-seg" id="camAspectSeg" role="group" aria-label="画幅">
+        <button type="button" data-aspect="original">原始</button>
+        <button type="button" data-aspect="9:16" class="on">9:16</button>
+        <button type="button" data-aspect="3:4">3:4</button>
+        <button type="button" data-aspect="1:1">1:1</button>
+        <button type="button" data-aspect="4:3">4:3</button>
+        <button type="button" data-aspect="16:9">16:9</button>
+      </div>
       <div class="seg" id="camDelaySeg" role="group" aria-label="倒计时">
         <button type="button" data-delay="0" class="on">立即拍</button>
         <button type="button" data-delay="3">倒计时 3 秒</button>
@@ -292,6 +307,7 @@
   </div>
   <div class="stage">
     <video id="remoteVideo" autoplay playsinline muted></video>
+    <div id="ctrlFrame" class="frame-outline"></div>
     <div id="ctrlGrid" class="grid-overlay"></div>
     <div id="ctrlFlash" class="flash"></div>
     <div id="ctrlCountdown" class="countdown"></div>
@@ -304,6 +320,14 @@
   </div>
   <div class="controls">
     <div class="controls-inner">
+      <div class="seg aspect-seg" id="ctrlAspectSeg" role="group" aria-label="画幅">
+        <button type="button" data-aspect="original">原始</button>
+        <button type="button" data-aspect="9:16" class="on">9:16</button>
+        <button type="button" data-aspect="3:4">3:4</button>
+        <button type="button" data-aspect="1:1">1:1</button>
+        <button type="button" data-aspect="4:3">4:3</button>
+        <button type="button" data-aspect="16:9">16:9</button>
+      </div>
       <div class="seg" id="ctrlDelaySeg" role="group" aria-label="倒计时">
         <button type="button" data-delay="0" class="on">立即拍</button>
         <button type="button" data-delay="3">倒计时 3 秒</button>
@@ -438,7 +462,7 @@ var S = {
   ctrlBusy: false, ctrlPhotos: [], remoteFacing: 'environment',
   remoteTorchSupported: false, remoteTorchOn: false, connecting: false,
   /* 心跳 */
-  heartbeat: null, lastPong: 0
+  heartbeat: null, lastPong: 0, aspect: '9:16'
 };
 function stopHeartbeat(){ if (S.heartbeat) { clearInterval(S.heartbeat); S.heartbeat = null; } }
 function startHeartbeat(sendFn, onStale){
@@ -513,6 +537,43 @@ function bindSeg(segId, onPick){
   });
 }
 bindSeg('camDelaySeg', function(d){ S.camDelay = d; });
+var ASPECTS={'original':null,'9:16':9/16,'3:4':3/4,'1:1':1,'4:3':4/3,'16:9':16/9};
+function layoutFrame(kind){
+  var video=$(kind==='cam'?'camVideo':'remoteVideo'), frame=$(kind==='cam'?'camFrame':'ctrlFrame'), grid=$(kind==='cam'?'camGrid':'ctrlGrid');
+  var stage=video.parentElement, sw=stage.clientWidth, sh=stage.clientHeight;
+  if(!sw||!sh) return;
+  var vw=video.videoWidth||9, vh=video.videoHeight||16, scale=Math.min(sw/vw,sh/vh);
+  var dw=vw*scale, dh=vh*scale, dx=(sw-dw)/2, dy=(sh-dh)/2;
+  var ratio=ASPECTS[S.aspect], fw=dw, fh=dh;
+  if(ratio){ if(dw/dh>ratio){fw=dh*ratio;}else{fh=dw/ratio;} }
+  var fx=dx+(dw-fw)/2, fy=dy+(dh-fh)/2;
+  [frame,grid].forEach(function(el){el.style.left=fx+'px';el.style.top=fy+'px';el.style.width=fw+'px';el.style.height=fh+'px';});
+}
+function layoutFrames(){layoutFrame('cam');layoutFrame('ctrl');}
+window.addEventListener('resize',layoutFrames);
+window.addEventListener('orientationchange',function(){setTimeout(layoutFrames,300);});
+function setAspect(a,fromRemote){
+  if(!(a in ASPECTS)) return;
+  S.aspect=a;
+  ['camAspectSeg','ctrlAspectSeg'].forEach(function(id){
+    $(id).querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-aspect')===a);});
+  });
+  layoutFrames();
+  if(!fromRemote){
+    if(S.role==='camera'){broadcastState();}
+    else if(S.role==='control'){ctrlSend({type:'aspect',aspect:a});}
+    toast('画幅已切换为 '+(a==='original'?'原始全画幅':a)+'，预览框里就是拍到的范围。');
+  }
+}
+['camAspectSeg','ctrlAspectSeg'].forEach(function(id){
+  $(id).querySelectorAll('button').forEach(function(btn){
+    btn.addEventListener('click',function(){setAspect(btn.getAttribute('data-aspect'),false);});
+  });
+});
+['camVideo','remoteVideo'].forEach(function(id){
+  $(id).addEventListener('loadedmetadata',layoutFrames);
+  $(id).addEventListener('resize',layoutFrames);
+});
 bindSeg('ctrlDelaySeg', function(d){ S.ctrlDelay = d; });
 
 function showCountdown(elId, n){
@@ -538,7 +599,7 @@ function camSend(msg){
 }
 function broadcastState(){
   camSend({ type:'state', facing:S.facing, torchSupported:S.torchSupported,
-            torchOn:S.torchOn, busy:S.busy });
+            torchOn:S.torchOn, busy:S.busy, aspect:S.aspect });
   $('camTorchLabel').textContent = S.torchSupported ? (S.torchOn ? '闪光灯开' : '闪光灯') : '闪光灯';
   $('btnCamTorch').classList.toggle('on', !!S.torchOn);
 }
@@ -641,6 +702,7 @@ function registerCameraPeer(retry){
     conn.on('open', function(){
       setStatus('cam', '控制端已连接，正在传画面…');
       $('camCodeCard').style.display = 'none';
+      $('btnShowCode').textContent='配对码 '+S.code; $('btnShowCode').classList.add('show');
       broadcastState();
       /* 控制端没有画面，由拍照端主动呼叫，把摄像头画面推过去 */
       try {
@@ -661,7 +723,7 @@ function registerCameraPeer(retry){
       if (S.camConn === conn) {
         S.camConn = null; stopHeartbeat();
         if (S.camCall) { try { S.camCall.close(); } catch(e){} S.camCall = null; }
-        $('camCodeCard').style.display = 'block';
+        $('camCodeCard').style.display = 'block'; $('btnShowCode').classList.remove('show');
         setStatus('cam', '控制端已断开，等待重新输入配对码');
         toast('控制端断开了，配对码还是 ' + S.code + '，重新连接就行。');
       }
@@ -694,6 +756,7 @@ function handleCamData(msg){
   if (msg.type === 'switch-camera') { switchCamera(); return; }
   if (msg.type === 'torch') { setTorch(!!msg.on); return; }
   if (msg.type === 'hello') { broadcastState(); return; }
+  if (msg.type === 'aspect') { setAspect(msg.aspect,true); toast('控制端把画幅切成 '+(msg.aspect==='original'?'原始':msg.aspect)+' 了。'); broadcastState(); return; }
 }
 
 async function switchCamera(){
@@ -813,15 +876,17 @@ function capturePhoto(){
     var video = $('camVideo');
     var w = video.videoWidth, h = video.videoHeight;
     if (!w || !h) { reject(new Error('画面还没准备好，等画面出来再按快门。')); return; }
+    var ratio = ASPECTS[S.aspect], sx=0, sy=0, sw=w, sh=h;
+    if (ratio) { if (w/h > ratio) { sw=Math.round(h*ratio); sx=Math.round((w-sw)/2); } else { sh=Math.round(w/ratio); sy=Math.round((h-sh)/2); } }
     var maxSide = 2560;
-    var scale = Math.min(1, maxSide / Math.max(w, h));
+    var scale = Math.min(1, maxSide / Math.max(sw, sh));
     var canvas = document.createElement('canvas');
-    canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
+    canvas.width = Math.round(sw * scale); canvas.height = Math.round(sh * scale);
     var ctx = canvas.getContext('2d');
-    if (S.facing === 'user') { /* 前置照片和预览一样镜像，所见即所得 */
+    if (S.facing === 'user') {
       ctx.translate(canvas.width, 0); ctx.scale(-1, 1);
     }
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
     canvas.toBlob(function(blob){
       if (blob) resolve(blob); else reject(new Error('照片生成失败，再拍一次试试。'));
     }, 'image/jpeg', 0.92);
@@ -1017,6 +1082,7 @@ function handleCtrlData(msg){
     S.remoteTorchSupported = !!msg.torchSupported;
     S.remoteTorchOn = !!msg.torchOn;
     S.ctrlBusy = !!msg.busy;
+    if (msg.aspect && msg.aspect !== S.aspect) setAspect(msg.aspect,true);
     $('remoteVideo').classList.toggle('mirror', S.remoteFacing === 'user');
     $('ctrlTorchLabel').textContent = S.remoteTorchOn ? '闪光灯开' : '闪光灯';
     $('btnCtrlTorch').classList.toggle('on', !!S.remoteTorchOn);
@@ -1103,6 +1169,7 @@ $('btnCamErrorBack').addEventListener('click', function(){
 $('btnCamExit').addEventListener('click', function(){
   cleanupCamera(); showScreen('screenHome'); toast('已退出拍照端，摄像头关了。');
 });
+$('btnShowCode').addEventListener('click', function(){ var c=$('camCodeCard'); c.style.display=(c.style.display==='none'?'block':'none'); });
 $('btnCopyCode').addEventListener('click', function(){
   var code = S.code;
   function done(){ toast('配对码 ' + code + ' 已复制，发给拿控制端的人就行。'); }
