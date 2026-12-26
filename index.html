@@ -184,6 +184,78 @@
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
   }
+
+  /* ===== 全屏原生相机式界面（2026-12-26） ===== */
+  .full{position:fixed;inset:0;height:100dvh;background:#000;overflow:hidden}
+  .full.active{display:block}
+  .stage{position:absolute;inset:0}
+  @media (min-width:760px){.stage{max-width:none}}
+  .topbar{position:absolute;top:0;left:0;right:0;z-index:20;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 12px 22px;
+    background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent)}
+  .status{font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+  .exit-btn{background:rgba(20,20,28,.55);border:1px solid rgba(255,255,255,.28);
+    backdrop-filter:blur(8px);min-height:34px;font-size:13px}
+  .controls{position:absolute;left:0;right:0;bottom:0;z-index:20;
+    padding:26px 12px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:linear-gradient(to top,rgba(0,0,0,.78) 55%,transparent)}
+  .controls-inner{max-width:560px}
+  .seg{background:transparent;border:none;padding:0;margin-bottom:2px}
+  .seg button{min-height:34px;font-size:14px;color:rgba(255,255,255,.75);
+    text-shadow:0 1px 6px rgba(0,0,0,.9);border-radius:999px}
+  .seg button.on{background:transparent;color:#ffd60a;font-weight:800}
+  .aspect-seg button{min-height:30px;font-size:12.5px}
+  .aspect-seg button.on{background:rgba(255,255,255,.22);color:#fff}
+  .seg[id$="DelaySeg"] button{min-height:28px;font-size:12.5px}
+  .shoot-row{margin-top:2px}
+  .side-btn{flex:0 0 54px;min-height:52px;color:rgba(255,255,255,.85);
+    text-shadow:0 1px 6px rgba(0,0,0,.9)}
+  .side-btn .ic{font-size:22px;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+  .shutter{width:72px;height:72px;box-shadow:0 2px 14px rgba(0,0,0,.5)}
+  .quality-line{margin-top:2px;font-size:10.5px;color:rgba(255,255,255,.55)}
+  .quality-line span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .audio-btn{background:rgba(20,20,28,.5);border-color:rgba(255,255,255,.25);
+    min-height:28px;font-size:11.5px;backdrop-filter:blur(8px)}
+  .thumb-row{position:fixed;left:12px;bottom:calc(216px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:21;margin:0;max-width:62vw}
+  .thumb-row .empty{display:none}
+  .thumb{width:46px;height:46px;min-height:46px;border:1.5px solid rgba(255,255,255,.85);
+    border-radius:9px;box-shadow:0 2px 10px rgba(0,0,0,.55)}
+  .progress{position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(216px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:22;width:min(78vw,400px);margin:0;background:rgba(12,12,18,.72);
+    border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:10px 14px;backdrop-filter:blur(8px)}
+  .code-card{top:calc(52px + env(safe-area-inset-top,0px));left:50%;right:auto;
+    transform:translateX(-50%);width:min(88vw,300px);padding:10px 14px;border-radius:18px}
+  .code-card .tip{font-size:12.5px}
+  .code-card .code{font-size:32px;letter-spacing:7px;text-indent:7px;margin:2px 0 0}
+  .code-card .tip2{font-size:11.5px}
+  .code-card button{min-height:34px;font-size:13px;margin-top:6px;
+    background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25)}
+  .code-pill{top:calc(52px + env(safe-area-inset-top,0px));right:12px;
+    backdrop-filter:blur(8px)}
+  .rec-badge{top:calc(52px + env(safe-area-inset-top,0px));left:12px}
+  .center-msg{top:calc(52px + env(safe-area-inset-top,0px))}
+  .toast{bottom:calc(230px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* 横屏：控件改右侧悬浮栏，画面整屏 */
+  @media (orientation:landscape) and (max-height:600px){
+    .controls{left:auto;right:0;top:0;bottom:0;width:212px;
+      padding:34px 10px 8px;display:flex;align-items:center;
+      background:linear-gradient(to left,rgba(0,0,0,.75) 60%,transparent)}
+    .controls-inner{width:100%}
+    .seg{flex-wrap:wrap}
+    .seg button{flex:1 1 30%;min-height:30px;font-size:12.5px}
+    .aspect-seg button{flex:1 1 30%}
+    .shoot-row{flex-wrap:wrap;justify-content:center}
+    .side-btn{flex:0 0 44px;min-height:44px;font-size:11px}
+    .shutter{width:60px;height:60px;order:-1;flex:0 0 60px;margin:2px 40px}
+    .quality-line{display:none}
+    .topbar{right:212px}
+    .thumb-row{bottom:12px;max-width:40vw}
+    .progress{bottom:12px;left:14px;transform:none;width:min(52vw,360px)}
+    .toast{bottom:70px}
+    .code-card{left:calc(50% - 106px)}
+  }
 </style>
 </head>
 <body>
@@ -236,7 +308,7 @@
       </div>
     </details>
 
-    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 动图视频版 2026-12-26</p>
+    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 全屏相机版 2026-12-26</p>
   </div>
 </section>
 
