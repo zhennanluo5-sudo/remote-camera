@@ -310,7 +310,7 @@
       </div>
     </details>
 
-    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 存相册版 2026-12-26</p>
+    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 前后镜像版 2026-12-28</p>
   </div>
 </section>
 
@@ -321,7 +321,7 @@
     <button id="btnCamExit" class="exit-btn" type="button">退出</button>
   </div>
   <div class="stage">
-    <video id="camVideo" autoplay playsinline muted></video>
+    <video id="camVideo" class="mirror" autoplay playsinline muted></video>
     <div id="camFrame" class="frame-outline"></div>
     <div id="camGrid" class="grid-overlay"></div>
     <div id="camRec" class="rec-badge"><i></i><span id="camRecText">录制中</span></div>
@@ -401,7 +401,7 @@
     <button id="btnCtrlExit" class="exit-btn" type="button">断开</button>
   </div>
   <div class="stage">
-    <video id="remoteVideo" autoplay playsinline muted></video>
+    <video id="remoteVideo" class="mirror" autoplay playsinline muted></video>
     <div id="ctrlFrame" class="frame-outline"></div>
     <div id="ctrlGrid" class="grid-overlay"></div>
     <div id="ctrlRec" class="rec-badge"><i></i><span id="ctrlRecText">录制中</span></div>
@@ -865,7 +865,7 @@ async function startCamera(){
     S.stream = await openCameraStream(S.facing);
     var video = $('camVideo');
     video.srcObject = S.stream;
-    video.classList.toggle('mirror', S.facing === 'user');
+    video.classList.add('mirror'); /* 前后摄像头预览都自动镜像 */
     try { await video.play(); } catch(e){}
     detectTorch(); broadcastState();
     setStatus('cam', '摄像头已打开，正在生成配对码…');
@@ -986,7 +986,7 @@ async function switchCamera(){
     S.stream = newStream; S.facing = target; S.torchOn = false;
     var video = $('camVideo');
     video.srcObject = newStream;
-    video.classList.toggle('mirror', S.facing === 'user');
+    video.classList.add('mirror'); /* 前后摄像头预览都自动镜像 */
     try { await video.play(); } catch(e){}
     if (oldStream) oldStream.getTracks().forEach(function(t){ t.stop(); });
     detectTorch(); broadcastState();
@@ -1091,7 +1091,7 @@ function drawCropped(canvas, outW, outH){
   if (canvas.height !== outH) canvas.height = outH;
   var ctx = canvas.getContext('2d');
   ctx.save();
-  if (S.facing === 'user') { ctx.translate(outW, 0); ctx.scale(-1, 1); }
+  ctx.translate(outW, 0); ctx.scale(-1, 1); /* 前后摄像头保存的静图/动图/视频都与预览一致镜像 */
   ctx.drawImage(video, c.sx, c.sy, c.sw, c.sh, 0, 0, outW, outH);
   ctx.restore();
   return true;
@@ -1589,7 +1589,7 @@ async function connectControl(){
       call.on('stream', function(remoteStream){
         var video = $('remoteVideo');
         video.srcObject = remoteStream;
-        video.classList.toggle('mirror', S.remoteFacing === 'user');
+        video.classList.add('mirror'); /* 控制端与拍照端同步镜像 */
         var p = video.play(); if (p && p.catch) p.catch(function(){});
         $('ctrlWaiting').classList.remove('show');
         setStatus('ctrl', '已连接，能看到画面了', true);
@@ -1648,7 +1648,7 @@ function handleCtrlData(msg){
     updateAudioUI(); updateShutterUI();
     if (msg.resW && msg.resH) updateQualityLine(msg.resW, msg.resH);
     if (msg.aspect && msg.aspect !== S.aspect) setAspect(msg.aspect,true);
-    $('remoteVideo').classList.toggle('mirror', S.remoteFacing === 'user');
+    $('remoteVideo').classList.add('mirror'); /* 控制端与拍照端同步镜像 */
     $('ctrlTorchLabel').textContent = S.remoteTorchOn ? '闪光灯开' : '闪光灯';
     $('btnCtrlTorch').classList.toggle('on', !!S.remoteTorchOn);
     $('btnCtrlShoot').disabled = !!msg.busy && !S.remoteRecording;
