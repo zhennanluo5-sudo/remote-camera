@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<script>/* 强制版本参数防缓存：旧链接自动跳到新版地址 */(function(){try{var V='20261228-zoom2';var q=new URLSearchParams(location.search);if(/^https?:$/.test(location.protocol)&&q.get('v')!==V){q.set('v',V);location.replace(location.pathname+'?'+q.toString()+location.hash);}}catch(e){}})();</script>
+<script>/* 强制版本参数防缓存：旧链接自动跳到新版地址 */(function(){try{var V='20261229-light1';var q=new URLSearchParams(location.search);if(/^https?:$/.test(location.protocol)&&q.get('v')!==V){q.set('v',V);location.replace(location.pathname+'?'+q.toString()+location.hash);}}catch(e){}})();</script>
 <meta name="theme-color" content="#0b0b10" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -148,6 +148,13 @@
   .zoom-badge.show{display:block}
   .side-btn{flex:0 0 50px;display:flex;flex-direction:column;align-items:center;gap:2px;
     font-size:11.5px;color:var(--muted);min-height:58px;justify-content:center;border-radius:14px;padding:0}
+  .bright-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;background:rgba(255,214,10,.13);border:1.5px solid rgba(255,214,10,.75);border-radius:999px;padding:6px 8px}
+  .bright-label{flex:0 0 auto;font-size:13px;font-weight:800;color:#fff}
+  .bright-row input[type=range]{flex:1 1 auto;min-width:60px;accent-color:#ffd60a;height:38px}
+  .bright-row input[type=range]:disabled{opacity:.45}
+  .bright-val{flex:0 0 52px;text-align:center;font-size:14px;font-weight:800;color:#fff;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 0}
+  .bright-lock{flex:0 0 auto;min-height:38px;padding:0 10px;border-radius:999px;background:var(--panel2);border:1.5px solid var(--line);color:#fff;font-size:13px;font-weight:800}
+  .bright-lock.on{border-color:#ffd60a;background:rgba(255,214,10,.32)}
   .mirror-btn{background:var(--panel2);border:1.5px solid var(--line);color:var(--text);font-weight:700}
   .mirror-btn.on{border-color:var(--pink);background:rgba(255,92,138,.28);color:#fff}
   .side-btn .ic{font-size:24px;line-height:1;color:var(--text)}
@@ -326,7 +333,7 @@
       </div>
     </details>
 
-    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 变焦版2 2026-12-28</p>
+    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 亮度闪光版 2026-12-29</p>
   </div>
 </section>
 
@@ -391,10 +398,16 @@
         <input id="camZoomRange" type="range" min="1" max="5" step="0.1" value="1" aria-label="变焦滑杆" />
         <span class="zoom-val" id="camZoomVal">1.0×</span>
       </div>
+      <div class="bright-row" aria-label="亮度调节">
+        <span class="bright-label">☀️ 亮度</span>
+        <input id="camBrightRange" type="range" min="-2" max="2" step="0.1" value="0" aria-label="亮度滑杆" />
+        <span class="bright-val" id="camBrightVal">0.0</span>
+        <button id="btnCamBrightLock" class="bright-lock" type="button" aria-pressed="false">🔓 未锁</button>
+      </div>
       <div class="shoot-row">
         <button id="btnCamGrid" class="side-btn" type="button"><span class="ic">▦</span>网格</button>
-        <button id="btnCamTorch" class="side-btn" type="button"><span class="ic">⚡</span><span id="camTorchLabel">闪光灯</span></button>
-        <button id="btnCamMirror" class="side-btn mirror-btn on" type="button" aria-pressed="true" aria-label="镜像开关"><span class="ic">🪞</span><span id="camMirrorLabel">镜像开</span></button>
+        <button id="btnCamTorch" class="side-btn" type="button"><span class="ic">⚡</span><span id="camTorchLabel">闪光关</span></button>
+        <button id="btnCamMirror" class="side-btn mirror-btn" type="button" aria-pressed="false" aria-label="镜像开关"><span class="ic">🪞</span><span id="camMirrorLabel">镜像关</span></button>
         <button id="btnCamShoot" class="shutter" type="button" aria-label="拍照"></button>
         <button id="btnCamSwitch" class="side-btn" type="button"><span class="ic">🔄</span>切镜头</button>
         <button id="btnCamCancel" class="side-btn" type="button" style="visibility:hidden"><span class="ic">✕</span>取消</button>
@@ -476,10 +489,16 @@
         <button type="button" data-delay="3">倒计时 3 秒</button>
         <button type="button" data-delay="5">倒计时 5 秒</button>
       </div>
+      <div class="bright-row" aria-label="亮度调节">
+        <span class="bright-label">☀️ 亮度</span>
+        <input id="ctrlBrightRange" type="range" min="-2" max="2" step="0.1" value="0" aria-label="亮度滑杆" />
+        <span class="bright-val" id="ctrlBrightVal">0.0</span>
+        <button id="btnCtrlBrightLock" class="bright-lock" type="button" aria-pressed="false">🔓 未锁</button>
+      </div>
       <div class="shoot-row">
         <button id="btnCtrlGrid" class="side-btn" type="button"><span class="ic">▦</span>网格</button>
-        <button id="btnCtrlTorch" class="side-btn" type="button"><span class="ic">⚡</span><span id="ctrlTorchLabel">闪光灯</span></button>
-        <button id="btnCtrlMirror" class="side-btn mirror-btn on" type="button" aria-pressed="true" aria-label="镜像开关"><span class="ic">🪞</span><span id="ctrlMirrorLabel">镜像开</span></button>
+        <button id="btnCtrlTorch" class="side-btn" type="button"><span class="ic">⚡</span><span id="ctrlTorchLabel">闪光关</span></button>
+        <button id="btnCtrlMirror" class="side-btn mirror-btn" type="button" aria-pressed="false" aria-label="镜像开关"><span class="ic">🪞</span><span id="ctrlMirrorLabel">镜像关</span></button>
         <button id="btnCtrlShoot" class="shutter" type="button" aria-label="远程拍照"></button>
         <button id="btnCtrlSwitch" class="side-btn" type="button"><span class="ic">🔄</span>切镜头</button>
         <button id="btnCtrlCancel" class="side-btn" type="button" style="visibility:hidden"><span class="ic">✕</span>取消</button>
@@ -600,14 +619,15 @@ var S = {
   role: null,
   /* 拍照端 */
   camPeer: null, camConn: null, camCall: null, stream: null,
-  code: '', facing: 'environment', torchOn: false, torchSupported: false,
+  code: '', facing: 'environment', torchOn: false, torchSupported: false, flashMode: 'off', flashAutoTorch: false,
   camDelay: 0, busy: false, shootToken: 0, camPhotos: [], camStarting: false,
   /* 控制端 */
   ctrlPeer: null, ctrlConn: null, ctrlCall: null, ctrlDelay: 0,
   ctrlBusy: false, ctrlPhotos: [], remoteFacing: 'environment',
   remoteTorchSupported: false, remoteTorchOn: false, connecting: false,
   /* 心跳 */
-  heartbeat: null, lastPong: 0, aspect: '9:16', mode: 'photo', mirror: true,
+  heartbeat: null, lastPong: 0, aspect: '9:16', mode: 'photo', mirror: false,
+  brightness: 0, brightnessLocked: false, brightnessHardware: false, exposureLockSupported: false,
   zoom: 1, zoomMin: 1, zoomMax: 5, zoomHardware: false,
   recording: false, recStart: 0, recTimer: null, recorder: null, recChunks: [],
   recCanvas: null, recDrawTimer: null, audioOn: false, audioStream: null,
@@ -787,6 +807,149 @@ function setMirror(on,fromRemote){
   $(id).addEventListener('click',function(){setMirror(!S.mirror,false);});
 });
 applyMirror();
+
+/* ---------- 亮度：-2~+2，两端同步，预览与保存一致，可锁定 ---------- */
+var brightSendTimer=null;
+function clampBrightness(v){ v=parseFloat(v); if(!isFinite(v)) v=0; return Math.round(Math.max(-2,Math.min(2,v))*10)/10; }
+function brightnessFactor(){ return Math.max(0.25, 1 + S.brightness*0.35); }
+function fmtBrightness(v){ return (v>0?'+':'') + v.toFixed(1); }
+function applyBrightnessPreview(){
+  var f = S.brightnessHardware ? '' : 'brightness(' + brightnessFactor().toFixed(3) + ')';
+  ['camVideo','remoteVideo'].forEach(function(id){ $(id).style.filter=f; });
+  ['cam','ctrl'].forEach(function(p){
+    var r=$(p+'BrightRange'), val=$(p+'BrightVal');
+    if(r){ r.value=S.brightness; r.disabled=!!S.brightnessLocked; }
+    if(val) val.textContent=fmtBrightness(S.brightness) + (S.brightnessLocked?' 🔒':'');
+  });
+  [['btnCamBrightLock'],['btnCtrlBrightLock']].forEach(function(a){
+    var b=$(a[0]); if(!b) return;
+    b.classList.toggle('on',!!S.brightnessLocked);
+    b.setAttribute('aria-pressed',S.brightnessLocked?'true':'false');
+    b.textContent=S.brightnessLocked?'🔒 已锁':'🔓 未锁';
+  });
+}
+async function applyHardwareBrightness(){
+  if(S.role!=='camera'||!S.stream) return;
+  var track=S.stream.getVideoTracks()[0]; if(!track) return;
+  var caps=null; try{ caps=track.getCapabilities?track.getCapabilities():null; }catch(e){}
+  S.exposureLockSupported=!!(caps&&caps.exposureMode&&caps.exposureMode.indexOf&&caps.exposureMode.indexOf('manual')>=0);
+  /* 锁定时优先真锁曝光：manual + 当前快门/ISO，画面亮度不再自动漂移 */
+  if(S.brightnessLocked && S.exposureLockSupported){
+    try{
+      var st=track.getSettings?track.getSettings():{};
+      var adv={exposureMode:'manual'};
+      if(typeof st.exposureTime==='number') adv.exposureTime=st.exposureTime;
+      if(typeof st.iso==='number') adv.iso=st.iso;
+      if(caps.exposureCompensation) adv.exposureCompensation=Math.max(caps.exposureCompensation.min,Math.min(caps.exposureCompensation.max,S.brightness));
+      await track.applyConstraints({advanced:[adv]});
+      S.brightnessHardware=!!caps.exposureCompensation;
+      applyBrightnessPreview(); return;
+    }catch(e){ /* 真锁失败退回滑杆锁定+软件亮度 */ }
+  }
+  if(caps&&caps.exposureCompensation&&typeof caps.exposureCompensation.max==='number'){
+    try{
+      var adv2={exposureCompensation:Math.max(caps.exposureCompensation.min,Math.min(caps.exposureCompensation.max,S.brightness))};
+      if(caps.exposureMode&&caps.exposureMode.indexOf('continuous')>=0) adv2.exposureMode='continuous';
+      await track.applyConstraints({advanced:[adv2]});
+      S.brightnessHardware=true; applyBrightnessPreview(); return;
+    }catch(e){}
+  }
+  S.brightnessHardware=false; applyBrightnessPreview();
+}
+function setBrightness(v,fromRemote,opts){
+  opts=opts||{};
+  if(S.brightnessLocked && !opts.force){
+    if(!fromRemote) toast('亮度已锁定，先点「已锁」解锁再调节。');
+    applyBrightnessPreview(); return;
+  }
+  S.brightness=clampBrightness(v);
+  applyBrightnessPreview();
+  if(S.role==='camera'){ applyHardwareBrightness().then(function(){broadcastState();}); if(!fromRemote) broadcastState(); }
+  else if(S.role==='control'&&!fromRemote){
+    clearTimeout(brightSendTimer);
+    var send=function(){ctrlSend({type:'brightness',brightness:S.brightness});};
+    if(opts.final) send(); else brightSendTimer=setTimeout(send,70);
+  }
+}
+function setBrightnessLocked(locked,fromRemote){
+  S.brightnessLocked=!!locked;
+  applyBrightnessPreview();
+  if(S.role==='camera'){
+    applyHardwareBrightness().then(function(){broadcastState();});
+    broadcastState();
+    if(!fromRemote) toast(S.brightnessLocked
+      ? (S.exposureLockSupported?'亮度已锁定，曝光不再自动变，两端滑杆都锁住。':'亮度已锁定，两端滑杆锁住；这台浏览器不支持真锁曝光，环境光大变时画面仍可能微调。')
+      : '亮度已解锁，可以调节了。');
+  } else if(S.role==='control'&&!fromRemote){
+    ctrlSend({type:'brightness-lock',locked:S.brightnessLocked});
+    toast(S.brightnessLocked?'已通知拍照端锁定亮度。':'已通知拍照端解锁亮度。');
+  }
+}
+['cam','ctrl'].forEach(function(p){
+  var r=$(p+'BrightRange');
+  r.addEventListener('input',function(){setBrightness(parseFloat(r.value),false,{});});
+  r.addEventListener('change',function(){setBrightness(parseFloat(r.value),false,{final:true});});
+});
+$('btnCamBrightLock').addEventListener('click',function(){setBrightnessLocked(!S.brightnessLocked,false);});
+$('btnCtrlBrightLock').addEventListener('click',function(){setBrightnessLocked(!S.brightnessLocked,false);});
+applyBrightnessPreview();
+
+/* ---------- 闪光灯四档：关 / 自动 / 拍照时亮 / 常开 ---------- */
+var FLASH_MODES=['off','auto','shutter','on'];
+var FLASH_LABEL={off:'闪光关',auto:'闪光自动',shutter:'拍照闪光',on:'闪光常开'};
+var FLASH_DESC={off:'闪光灯已关闭。',auto:'闪光灯自动：环境暗时拍照自动亮，录视频暗时常亮补光。',shutter:'拍照时闪光：按快门瞬间亮，拍完自动关。',on:'闪光灯常开：一直亮着补光。'};
+function updateFlashUI(){
+  $('camTorchLabel').textContent=FLASH_LABEL[S.flashMode]||'闪光关';
+  $('ctrlTorchLabel').textContent=FLASH_LABEL[S.flashMode]||'闪光关';
+  $('btnCamTorch').classList.toggle('on',S.flashMode!=='off');
+  $('btnCtrlTorch').classList.toggle('on',S.flashMode!=='off');
+}
+async function setFlashMode(mode,fromRemote){
+  if(FLASH_MODES.indexOf(mode)<0) mode='off';
+  S.flashMode=mode; updateFlashUI();
+  if(S.role==='camera'){
+    detectTorch();
+    if(mode==='on') await setTorchRaw(true,true);
+    else if(S.torchOn && !S.recording) await setTorchRaw(false,true);
+    broadcastState();
+    if(!fromRemote){
+      toast(FLASH_DESC[mode]+(mode!=='off'&&!S.torchSupported?'（这台拍照手机浏览器不支持网页闪光灯，苹果 Safari 一般不行，换安卓 Chrome 拍照端才亮。）':''));
+    }
+  } else if(S.role==='control'&&!fromRemote){
+    if(!ctrlSend({type:'flash-mode',mode:mode})){ toast('还没连上拍照端，先断开重新连接。'); return; }
+    toast(FLASH_DESC[mode]+(!S.remoteTorchSupported&&mode!=='off'?'（拍照端浏览器不支持网页闪光灯，可能不会亮。）':''));
+  }
+}
+function cycleFlashMode(){
+  var i=FLASH_MODES.indexOf(S.flashMode);
+  setFlashMode(FLASH_MODES[(i+1)%FLASH_MODES.length],false);
+}
+function estimateLuminance(){
+  try{
+    var v=$('camVideo'); if(!v.videoWidth) return 255;
+    var c=document.createElement('canvas'); c.width=32; c.height=18;
+    var x=c.getContext('2d'); x.drawImage(v,0,0,32,18);
+    var d=x.getImageData(0,0,32,18).data, sum=0,n=0;
+    for(var i=0;i<d.length;i+=16){ sum+=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2]; n++; }
+    return n?sum/n:255;
+  }catch(e){ return 255; }
+}
+/* 拍照/动图前按模式亮灯，返回拍完关灯的函数；常开模式不动 */
+async function prepareFlashForCapture(){
+  if(S.flashMode==='off'||S.flashMode==='on') return async function(){};
+  var need = S.flashMode==='shutter' || (S.flashMode==='auto' && estimateLuminance()<75);
+  if(!need) return async function(){};
+  detectTorch();
+  if(!S.torchSupported){
+    toast('想闪光但这台拍照手机浏览器不支持网页闪光灯，照片照常拍。');
+    return async function(){};
+  }
+  if(S.torchOn) return async function(){};
+  var ok=await setTorchRaw(true,true);
+  if(ok) await wait(300); /* 等曝光跟上再拍 */
+  return async function(){ if(S.flashMode!=='on') await setTorchRaw(false,true); };
+}
+updateFlashUI();
 
 /* ---------- 变焦：0.5×/1×/2×/3×/5× + 滑杆 + 双指捏合，两端同步 ----------
    拍照端镜头支持硬件变焦（部分安卓 Chrome）时用硬件变焦，0.5×广角也靠它；
@@ -988,12 +1151,11 @@ function camSend(msg){
 }
 function broadcastState(){
   camSend({ type:'state', facing:S.facing, torchSupported:S.torchSupported,
-            torchOn:S.torchOn, busy:S.busy, aspect:S.aspect, mode:S.mode, mirror:S.mirror,
+            torchOn:S.torchOn, flashMode:S.flashMode, brightness:S.brightness, brightnessLocked:S.brightnessLocked, brightnessHardware:S.brightnessHardware, busy:S.busy, aspect:S.aspect, mode:S.mode, mirror:S.mirror,
             zoom:S.zoom, zoomMin:S.zoomMin, zoomMax:S.zoomMax, zoomHardware:S.zoomHardware,
             recording:S.recording, audioOn:S.audioOn,
             resW: $('camVideo').videoWidth || 0, resH: $('camVideo').videoHeight || 0 });
-  $('camTorchLabel').textContent = S.torchSupported ? (S.torchOn ? '闪光灯开' : '闪光灯') : '闪光灯';
-  $('btnCamTorch').classList.toggle('on', !!S.torchOn);
+  updateFlashUI(); applyBrightnessPreview();
 }
 function detectTorch(){
   S.torchSupported = false;
@@ -1060,7 +1222,7 @@ async function startCamera(){
     video.srcObject = S.stream;
     applyMirror(); /* 按镜像开关显示预览 */
     try { await video.play(); } catch(e){}
-    detectTorch(); detectZoom(); S.zoom = clampZoom(1); applyZoomTransform(); updateZoomUI(false); broadcastState();
+    detectTorch(); detectZoom(); S.zoom = clampZoom(1); applyZoomTransform(); updateZoomUI(false); applyHardwareBrightness(); if(S.flashMode==='on') setTorchRaw(true,true); broadcastState();
     setStatus('cam', '摄像头已打开，正在生成配对码…');
     var ok = await ensurePeerJS();
     if (!ok) {
@@ -1151,7 +1313,10 @@ function handleCamData(msg){
   if (msg.type === 'shoot') { if (msg.mode && msg.mode !== S.mode) setMode(msg.mode, true); shoot(typeof msg.delay === 'number' ? msg.delay : 0, 'remote'); return; }
   if (msg.type === 'cancel-shoot') { cancelShoot(); toast('控制端取消了这次拍照。'); return; }
   if (msg.type === 'switch-camera') { switchCamera(); return; }
-  if (msg.type === 'torch') { setTorch(!!msg.on); return; }
+  if (msg.type === 'torch') { setFlashMode(msg.on?'on':'off',true); return; }
+  if (msg.type === 'flash-mode') { setFlashMode(msg.mode,true); toast('控制端把闪光灯切成「'+(FLASH_LABEL[msg.mode]||'')+'」了。'); return; }
+  if (msg.type === 'brightness') { setBrightness(msg.brightness,true,{force:false}); return; }
+  if (msg.type === 'brightness-lock') { setBrightnessLocked(!!msg.locked,true); toast(msg.locked?'控制端锁定了亮度。':'控制端解锁了亮度。'); return; }
   if (msg.type === 'hello') { broadcastState(); return; }
   if (msg.type === 'mirror') { setMirror(!!msg.mirror,true); toast('控制端把镜像切成'+(msg.mirror?'镜像':'不镜像')+'了。'); broadcastState(); return; }
   if (msg.type === 'zoom') { setZoom(msg.zoom,true,{silent:true}); return; }
@@ -1184,7 +1349,7 @@ async function switchCamera(){
     applyMirror(); /* 按镜像开关显示预览 */
     try { await video.play(); } catch(e){}
     if (oldStream) oldStream.getTracks().forEach(function(t){ t.stop(); });
-    detectTorch(); detectZoom(); S.zoom = clampZoom(1); applyHardwareZoom(); applyZoomTransform(); updateZoomUI(false); broadcastState();
+    detectTorch(); detectZoom(); S.zoom = clampZoom(1); applyHardwareZoom(); applyZoomTransform(); updateZoomUI(false); applyHardwareBrightness(); if(S.flashMode==='on') setTorchRaw(true,true); broadcastState();
     var label = target === 'user' ? '已切换到前置镜头' : '已切换到后置镜头';
     toast(label + '。');
     camSend({ type:'notice', text: label + '。' });
@@ -1199,24 +1364,25 @@ async function switchCamera(){
   }
 }
 
-async function setTorch(on){
+async function setTorchRaw(on, quiet){
   detectTorch();
   if (!S.torchSupported) {
-    var text = '这台手机的浏览器不支持网页闪光灯（苹果 Safari 一般不支持），不是坏了。需要闪光灯的话，换安卓 Chrome 当拍照端试试。';
-    toast(text); camSend({ type:'notice', text:text }); broadcastState(); return;
+    if(!quiet){ var text = '这台手机的浏览器不支持网页闪光灯（苹果 Safari 一般不支持），不是坏了。需要闪光灯的话，换安卓 Chrome 当拍照端试试。';
+    toast(text); camSend({ type:'notice', text:text }); }
+    broadcastState(); return false;
   }
   try {
     var track = S.stream.getVideoTracks()[0];
     await track.applyConstraints({ advanced: [{ torch: on }] });
-    S.torchOn = on; broadcastState();
-    var label = on ? '闪光灯已打开。' : '闪光灯已关闭。';
-    toast(label); camSend({ type:'notice', text:label });
+    S.torchOn = on; broadcastState(); return true;
   } catch(e) {
     S.torchSupported = false; S.torchOn = false; broadcastState();
-    var text2 = '闪光灯没打开成功，这台手机的浏览器可能不支持网页闪光灯。';
-    toast(text2); camSend({ type:'notice', text:text2 });
+    if(!quiet){ var text2 = '闪光灯没打开成功，这台手机的浏览器可能不支持网页闪光灯。';
+    toast(text2); camSend({ type:'notice', text:text2 }); }
+    return false;
   }
 }
+async function setTorch(on){ return setTorchRaw(on,false); }
 
 function cancelShoot(){
   S.shootToken++;
@@ -1245,6 +1411,8 @@ async function shoot(delay, source){
       camSend({ type:'countdown', seconds:0 });
     }
     $('btnCamCancel').style.visibility = 'hidden';
+    var endFlash = await prepareFlashForCapture();
+    try {
     if (S.mode === 'gif') { await shootGif(token); return; }
     var blob = await capturePhoto();
     doFlash('camFlash');
@@ -1259,6 +1427,7 @@ async function shoot(delay, source){
     } else {
       toast('拍好了，点下面缩略图可以保存。');
     }
+    } finally { await endFlash(); }
   } catch(err) {
     var text = '这次没拍成：' + (err && err.message ? err.message : '画面还没准备好，等画面出来再按快门。');
     toast(text); camSend({ type:'notice', text:text });
@@ -1293,9 +1462,22 @@ function drawCropped(canvas, outW, outH){
   if (canvas.height !== outH) canvas.height = outH;
   var ctx = canvas.getContext('2d');
   ctx.save();
-  if (S.mirror) { ctx.translate(outW, 0); ctx.scale(-1, 1); } /* 保存的静图/动图/视频与预览镜像开关一致 */
+  if (S.mirror) { ctx.translate(outW, 0); ctx.scale(-1, 1); } /* 保存与预览镜像一致 */
+  var useFilter = !S.brightnessHardware && S.brightness !== 0;
+  var filterOk = false;
+  if (useFilter) {
+    try { ctx.filter = 'brightness(' + brightnessFactor().toFixed(3) + ')'; filterOk = ctx.filter !== 'none' && !!ctx.filter; } catch(e){}
+  }
   ctx.drawImage(video, c.sx, c.sy, c.sw, c.sh, 0, 0, outW, outH);
   ctx.restore();
+  if (useFilter && !filterOk) {
+    /* 浏览器不支持 canvas filter 时逐像素调亮度，保证保存与预览一致 */
+    try {
+      var img = ctx.getImageData(0,0,outW,outH), d = img.data, f = brightnessFactor();
+      for (var i=0;i<d.length;i+=4){ d[i]=Math.min(255,d[i]*f); d[i+1]=Math.min(255,d[i+1]*f); d[i+2]=Math.min(255,d[i+2]*f); }
+      ctx.putImageData(img,0,0);
+    } catch(e){}
+  }
   return true;
 }
 function capturePhoto(){
@@ -1560,6 +1742,14 @@ async function startVideoWithDelay(delay){
     S.busy = false;
   }
   if (token !== S.shootToken) return;
+  if (S.flashMode === 'shutter') {
+    var endF = await prepareFlashForCapture(); await wait(250); await endF();
+  } else if (S.flashMode === 'auto' && estimateLuminance() < 75) {
+    detectTorch();
+    if (S.torchSupported && !S.torchOn) { S.flashAutoTorch = await setTorchRaw(true,true); }
+  } else if (S.flashMode === 'on' && !S.torchOn) {
+    await setTorchRaw(true,true);
+  }
   startVideoRecording();
 }
 function startVideoRecording(){
@@ -1608,6 +1798,7 @@ function startVideoRecording(){
 function stopVideoRecording(){
   if (!S.recording || !S.recorder) return;
   S.recording = false;
+  if (S.flashAutoTorch) { S.flashAutoTorch=false; setTorchRaw(false,true); }
   if (S.recTimer) { clearInterval(S.recTimer); S.recTimer = null; }
   if (S.recDrawTimer) { clearInterval(S.recDrawTimer); S.recDrawTimer = null; }
   setRecBadge('cam', true, '正在处理视频…');
@@ -1843,6 +2034,11 @@ function handleCtrlData(msg){
     S.remoteFacing = msg.facing || S.remoteFacing;
     S.remoteTorchSupported = !!msg.torchSupported;
     S.remoteTorchOn = !!msg.torchOn;
+    if (msg.flashMode && FLASH_MODES.indexOf(msg.flashMode)>=0) S.flashMode = msg.flashMode;
+    if (typeof msg.brightnessHardware === 'boolean') S.brightnessHardware = msg.brightnessHardware;
+    if (typeof msg.brightnessLocked === 'boolean') S.brightnessLocked = msg.brightnessLocked;
+    if (typeof msg.brightness === 'number') S.brightness = clampBrightness(msg.brightness);
+    applyBrightnessPreview(); updateFlashUI();
     S.ctrlBusy = !!msg.busy;
     if (msg.mode && msg.mode !== S.mode) setMode(msg.mode, true);
     S.remoteRecording = !!msg.recording;
@@ -1856,8 +2052,7 @@ function handleCtrlData(msg){
     if (typeof msg.zoomHardware === 'boolean') S.zoomHardware = msg.zoomHardware;
     if (typeof msg.zoom === 'number' && Math.abs(msg.zoom - S.zoom) > 0.001) { S.zoom = clampZoom(msg.zoom); }
     applyZoomTransform(); updateZoomUI(false);
-    $('ctrlTorchLabel').textContent = S.remoteTorchOn ? '闪光灯开' : '闪光灯';
-    $('btnCtrlTorch').classList.toggle('on', !!S.remoteTorchOn);
+    updateFlashUI();
     $('btnCtrlShoot').disabled = !!msg.busy && !S.remoteRecording;
     if (!msg.busy) $('btnCtrlCancel').style.visibility = 'hidden';
     if (facingChanged) setStatus('ctrl', '已连接 · ' + (S.remoteFacing === 'user' ? '前置镜头' : '后置镜头'), true);
@@ -1970,7 +2165,7 @@ $('btnCamCancel').addEventListener('click', function(){
   cancelShoot(); camSend({ type:'notice', text:'拍照端取消了这次拍照。' }); toast('已取消这次拍照。');
 });
 $('btnCamSwitch').addEventListener('click', function(){ switchCamera(); });
-$('btnCamTorch').addEventListener('click', function(){ setTorch(!S.torchOn); });
+$('btnCamTorch').addEventListener('click', function(){ cycleFlashMode(); });
 $('btnCamGrid').addEventListener('click', function(){
   var on = $('camGrid').classList.toggle('show');
   $('btnCamGrid').classList.toggle('on', on);
@@ -2041,12 +2236,7 @@ $('btnCtrlSwitch').addEventListener('click', function(){
 });
 $('btnCtrlTorch').addEventListener('click', function(){
   if (!S.ctrlConn || !S.ctrlConn.open) { toast('还没连上拍照端，先断开重新连接。'); return; }
-  if (!S.remoteTorchSupported) {
-    toast('拍照端那台手机的浏览器不支持网页闪光灯（苹果 Safari 一般不支持）。换安卓 Chrome 当拍照端通常可以。');
-    return;
-  }
-  ctrlSend({ type:'torch', on: !S.remoteTorchOn });
-  toast(S.remoteTorchOn ? '正在关闪光灯…' : '正在开闪光灯…');
+  cycleFlashMode();
 });
 $('btnCtrlGrid').addEventListener('click', function(){
   var on = $('ctrlGrid').classList.toggle('show');
