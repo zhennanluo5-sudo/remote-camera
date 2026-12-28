@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<script>/* 强制版本参数防缓存：旧链接自动跳到新版地址 */(function(){try{var V='20261228-mirror2';var q=new URLSearchParams(location.search);if(/^https?:$/.test(location.protocol)&&q.get('v')!==V){q.set('v',V);location.replace(location.pathname+'?'+q.toString()+location.hash);}}catch(e){}})();</script>
+<script>/* 强制版本参数防缓存：旧链接自动跳到新版地址 */(function(){try{var V='20261228-zoom1';var q=new URLSearchParams(location.search);if(/^https?:$/.test(location.protocol)&&q.get('v')!==V){q.set('v',V);location.replace(location.pathname+'?'+q.toString()+location.hash);}}catch(e){}})();</script>
 <meta name="theme-color" content="#0b0b10" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -79,7 +79,8 @@
   .exit-btn{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
     padding:0 16px;font-size:14px;min-height:40px;flex:0 0 auto}
   .stage{position:relative;flex:1;background:#000;overflow:hidden;min-height:0}
-  .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+  .zoom-clip{position:absolute;overflow:hidden;background:#000}
+  .zoom-clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;transform-origin:center center;touch-action:none}
   .frame-outline{position:absolute;border:2px solid rgba(255,255,255,.9);border-radius:4px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.55);z-index:2}
   .aspect-seg button{font-size:13.5px;min-height:36px;padding:0 2px}
   .rec-badge{position:absolute;top:10px;left:10px;z-index:6;background:rgba(180,20,40,.88);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;display:none;align-items:center;gap:7px}
@@ -97,7 +98,6 @@
   .sheet video{max-width:100%;max-height:100%;border-radius:14px}
   .code-pill{position:absolute;top:10px;right:10px;z-index:6;background:rgba(12,12,18,.75);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:0 14px;min-height:36px;font-size:13px;display:none}
   .code-pill.show{display:block}
-  .stage video.mirror{transform:scaleX(-1)}
   .grid-overlay{position:absolute;pointer-events:none;display:none;z-index:3;
     background:
       linear-gradient(to right,transparent calc(33.33% - .5px),rgba(255,255,255,.45) calc(33.33% - .5px),rgba(255,255,255,.45) calc(33.33% + .5px),transparent calc(33.33% + .5px)),
@@ -136,6 +136,15 @@
   .seg button{flex:1;border-radius:999px;font-size:14.5px;min-height:40px;color:var(--muted)}
   .seg button.on{background:var(--pink);color:#fff;font-weight:700}
   .shoot-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+  .zoom-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .zoom-btns{display:flex;gap:5px;flex:1 1 auto;min-width:0}
+  .zoom-btns button{flex:1;min-width:0;min-height:38px;padding:0 2px;border-radius:999px;background:var(--panel2);border:1.5px solid var(--line);color:var(--text);font-size:14px;font-weight:700}
+  .zoom-btns button.on{border-color:var(--pink);background:rgba(255,92,138,.30);color:#fff}
+  .zoom-btns button.unsupported{opacity:.38}
+  .zoom-row input[type=range]{flex:0 1 90px;min-width:44px;accent-color:var(--pink);height:38px}
+  .zoom-val{flex:0 0 48px;text-align:center;font-size:15px;font-weight:800;color:#fff;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 0}
+  .zoom-badge{position:absolute;top:52px;left:50%;transform:translateX(-50%);z-index:7;background:rgba(12,12,18,.78);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:6px 16px;font-size:17px;font-weight:800;display:none;pointer-events:none}
+  .zoom-badge.show{display:block}
   .side-btn{flex:0 0 50px;display:flex;flex-direction:column;align-items:center;gap:2px;
     font-size:11.5px;color:var(--muted);min-height:58px;justify-content:center;border-radius:14px;padding:0}
   .mirror-btn{background:var(--panel2);border:1.5px solid var(--line);color:var(--text);font-weight:700}
@@ -316,7 +325,7 @@
       </div>
     </details>
 
-    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 镜像开关版2 2026-12-28</p>
+    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 变焦版 2026-12-28</p>
   </div>
 </section>
 
@@ -327,7 +336,8 @@
     <button id="btnCamExit" class="exit-btn" type="button">退出</button>
   </div>
   <div class="stage">
-    <video id="camVideo" class="mirror" autoplay playsinline muted></video>
+    <div id="camClip" class="zoom-clip"><video id="camVideo" autoplay playsinline muted></video></div>
+    <div id="camZoomBadge" class="zoom-badge">1.0×</div>
     <div id="camFrame" class="frame-outline"></div>
     <div id="camGrid" class="grid-overlay"></div>
     <div id="camRec" class="rec-badge"><i></i><span id="camRecText">录制中</span></div>
@@ -369,6 +379,17 @@
         <button type="button" data-delay="3">倒计时 3 秒</button>
         <button type="button" data-delay="5">倒计时 5 秒</button>
       </div>
+      <div class="zoom-row" aria-label="变焦倍率">
+        <div class="zoom-btns" id="camZoomBtns">
+          <button type="button" data-zoom="0.5">0.5×</button>
+          <button type="button" data-zoom="1" class="on">1×</button>
+          <button type="button" data-zoom="2">2×</button>
+          <button type="button" data-zoom="3">3×</button>
+          <button type="button" data-zoom="5">5×</button>
+        </div>
+        <input id="camZoomRange" type="range" min="1" max="5" step="0.1" value="1" aria-label="变焦滑杆" />
+        <span class="zoom-val" id="camZoomVal">1.0×</span>
+      </div>
       <div class="shoot-row">
         <button id="btnCamGrid" class="side-btn" type="button"><span class="ic">▦</span>网格</button>
         <button id="btnCamTorch" class="side-btn" type="button"><span class="ic">⚡</span><span id="camTorchLabel">闪光灯</span></button>
@@ -408,7 +429,8 @@
     <button id="btnCtrlExit" class="exit-btn" type="button">断开</button>
   </div>
   <div class="stage">
-    <video id="remoteVideo" class="mirror" autoplay playsinline muted></video>
+    <div id="ctrlClip" class="zoom-clip"><video id="remoteVideo" autoplay playsinline muted></video></div>
+    <div id="ctrlZoomBadge" class="zoom-badge">1.0×</div>
     <div id="ctrlFrame" class="frame-outline"></div>
     <div id="ctrlGrid" class="grid-overlay"></div>
     <div id="ctrlRec" class="rec-badge"><i></i><span id="ctrlRecText">录制中</span></div>
@@ -440,6 +462,17 @@
         <button type="button" data-delay="0" class="on">立即拍</button>
         <button type="button" data-delay="3">倒计时 3 秒</button>
         <button type="button" data-delay="5">倒计时 5 秒</button>
+      </div>
+      <div class="zoom-row" aria-label="变焦倍率">
+        <div class="zoom-btns" id="ctrlZoomBtns">
+          <button type="button" data-zoom="0.5">0.5×</button>
+          <button type="button" data-zoom="1" class="on">1×</button>
+          <button type="button" data-zoom="2">2×</button>
+          <button type="button" data-zoom="3">3×</button>
+          <button type="button" data-zoom="5">5×</button>
+        </div>
+        <input id="ctrlZoomRange" type="range" min="1" max="5" step="0.1" value="1" aria-label="变焦滑杆" />
+        <span class="zoom-val" id="ctrlZoomVal">1.0×</span>
       </div>
       <div class="shoot-row">
         <button id="btnCtrlGrid" class="side-btn" type="button"><span class="ic">▦</span>网格</button>
@@ -573,6 +606,7 @@ var S = {
   remoteTorchSupported: false, remoteTorchOn: false, connecting: false,
   /* 心跳 */
   heartbeat: null, lastPong: 0, aspect: '9:16', mode: 'photo', mirror: true,
+  zoom: 1, zoomMin: 1, zoomMax: 5, zoomHardware: false,
   recording: false, recStart: 0, recTimer: null, recorder: null, recChunks: [],
   recCanvas: null, recDrawTimer: null, audioOn: false, audioStream: null,
   remoteRecording: false, remoteMode: 'photo', remoteAudioOn: false, gifBusy: false
@@ -696,14 +730,15 @@ bindSeg('camDelaySeg', function(d){ S.camDelay = d; });
 var ASPECTS={'original':null,'9:16':9/16,'3:4':3/4,'1:1':1,'4:3':4/3,'16:9':16/9};
 function layoutFrame(kind){
   var video=$(kind==='cam'?'camVideo':'remoteVideo'), frame=$(kind==='cam'?'camFrame':'ctrlFrame'), grid=$(kind==='cam'?'camGrid':'ctrlGrid');
-  var stage=video.parentElement, sw=stage.clientWidth, sh=stage.clientHeight;
+  var clip=$(kind==='cam'?'camClip':'ctrlClip');
+  var stage=clip.parentElement, sw=stage.clientWidth, sh=stage.clientHeight;
   if(!sw||!sh) return;
   var vw=video.videoWidth||9, vh=video.videoHeight||16;
   var ratio=ASPECTS[S.aspect]||(vw/vh);
   var fw=sw, fh=sw/ratio;
   if(fh>sh){fh=sh;fw=sh*ratio;}
   var fx=(sw-fw)/2, fy=(sh-fh)/2;
-  [video,frame,grid].forEach(function(el){el.style.left=fx+'px';el.style.top=fy+'px';el.style.width=fw+'px';el.style.height=fh+'px';el.style.right='auto';el.style.bottom='auto';});
+  [clip,frame,grid].forEach(function(el){el.style.left=fx+'px';el.style.top=fy+'px';el.style.width=fw+'px';el.style.height=fh+'px';el.style.right='auto';el.style.bottom='auto';});
 }
 function layoutFrames(){layoutFrame('cam');layoutFrame('ctrl');}
 window.addEventListener('resize',layoutFrames);
@@ -728,7 +763,7 @@ function setAspect(a,fromRemote){
   });
 });
 function applyMirror(){
-  ['camVideo','remoteVideo'].forEach(function(id){ $(id).classList.toggle('mirror', !!S.mirror); });
+  applyZoomTransform();
   [['btnCamMirror','camMirrorLabel'],['btnCtrlMirror','ctrlMirrorLabel']].forEach(function(pair){
     var b=$(pair[0]); if(!b) return;
     b.classList.toggle('on', !!S.mirror);
@@ -750,6 +785,130 @@ function setMirror(on,fromRemote){
   $(id).addEventListener('click',function(){setMirror(!S.mirror,false);});
 });
 applyMirror();
+
+/* ---------- 变焦：0.5×/1×/2×/3×/5× + 滑杆 + 双指捏合，两端同步 ----------
+   拍照端镜头支持硬件变焦（部分安卓 Chrome）时用硬件变焦，0.5×广角也靠它；
+   不支持（如苹果 Safari）时用数字裁切放大，预览与保存的静图/动图/视频一致。
+   0.5× 是更广的视角，数字裁切做不出来，不支持时按钮禁用并如实提示，不假装。 */
+var zoomSendTimer = null, zoomBadgeTimer = null;
+function clampZoom(z){
+  z = parseFloat(z); if (!isFinite(z)) z = 1;
+  return Math.round(Math.max(S.zoomMin, Math.min(S.zoomMax, z)) * 10) / 10;
+}
+function fmtZoom(z){ return (Math.round(z * 10) / 10).toFixed(1) + '×'; }
+function applyZoomTransform(){
+  /* 硬件变焦时画面本身已放大，不再叠 CSS 缩放；数字变焦时预览缩放与保存裁切一致 */
+  var z = S.zoomHardware ? 1 : S.zoom;
+  var t = 'scale(' + (S.mirror ? -z : z) + ',' + z + ')';
+  ['camVideo','remoteVideo'].forEach(function(id){ $(id).style.transform = t; });
+}
+function updateZoomUI(showBadge){
+  ['cam','ctrl'].forEach(function(p){
+    var range = $(p + 'ZoomRange'), val = $(p + 'ZoomVal');
+    if (range) { range.min = S.zoomMin; range.max = S.zoomMax; range.value = S.zoom; }
+    if (val) val.textContent = fmtZoom(S.zoom);
+    var btns = $(p + 'ZoomBtns');
+    if (btns) btns.querySelectorAll('button').forEach(function(b){
+      var bz = parseFloat(b.getAttribute('data-zoom'));
+      b.classList.toggle('unsupported', bz < S.zoomMin - 0.001 || bz > S.zoomMax + 0.001);
+      b.classList.toggle('on', Math.abs(bz - S.zoom) < 0.05);
+    });
+  });
+  if (showBadge) {
+    ['camZoomBadge','ctrlZoomBadge'].forEach(function(id){
+      var el = $(id); el.textContent = fmtZoom(S.zoom); el.classList.add('show');
+    });
+    clearTimeout(zoomBadgeTimer);
+    zoomBadgeTimer = setTimeout(function(){
+      ['camZoomBadge','ctrlZoomBadge'].forEach(function(id){ $(id).classList.remove('show'); });
+    }, 900);
+  }
+}
+function detectZoom(){
+  S.zoomHardware = false; S.zoomMin = 1; S.zoomMax = 5;
+  try {
+    var track = S.stream && S.stream.getVideoTracks()[0];
+    var caps = track && track.getCapabilities ? track.getCapabilities() : null;
+    if (caps && caps.zoom && typeof caps.zoom.max === 'number' && caps.zoom.max > 1) {
+      S.zoomHardware = true;
+      S.zoomMin = Math.max(0.5, caps.zoom.min || 1);
+      S.zoomMax = Math.min(10, caps.zoom.max);
+    }
+  } catch(e){}
+  S.zoom = clampZoom(S.zoom);
+}
+async function applyHardwareZoom(){
+  if (!S.zoomHardware || !S.stream) return;
+  try {
+    var track = S.stream.getVideoTracks()[0];
+    await track.applyConstraints({ advanced: [{ zoom: S.zoom }] });
+  } catch(e) {
+    /* 硬件变焦被拒就退回数字变焦，预览保存仍一致 */
+    S.zoomHardware = false; if (S.zoom < 1) S.zoom = 1; S.zoomMin = 1;
+    applyZoomTransform(); updateZoomUI(false);
+  }
+}
+function setZoom(z, fromRemote, opts){
+  opts = opts || {};
+  var want = parseFloat(z);
+  if (isFinite(want) && want < S.zoomMin - 0.001 && !opts.silent) {
+    toast('这台拍照手机的浏览器不支持 ' + fmtZoom(want) + ' 广角（网页拿不到超广角镜头），最低只能到 ' + fmtZoom(S.zoomMin) + '。');
+  }
+  S.zoom = clampZoom(z);
+  applyZoomTransform(); updateZoomUI(true);
+  if (S.role === 'camera') {
+    applyHardwareZoom();
+    if (!fromRemote) broadcastState();
+    else broadcastState();
+  } else if (S.role === 'control' && !fromRemote) {
+    /* 捏合/滑杆连续变化时节流发送，避免刷爆连接 */
+    clearTimeout(zoomSendTimer);
+    var send = function(){ ctrlSend({ type:'zoom', zoom:S.zoom }); };
+    if (opts.final) send(); else zoomSendTimer = setTimeout(send, 70);
+  }
+}
+['cam','ctrl'].forEach(function(p){
+  var btns = $(p + 'ZoomBtns');
+  btns.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click', function(){ setZoom(parseFloat(b.getAttribute('data-zoom')), false, { final:true }); });
+  });
+  var range = $(p + 'ZoomRange');
+  range.addEventListener('input', function(){ setZoom(parseFloat(range.value), false, {}); });
+  range.addEventListener('change', function(){ setZoom(parseFloat(range.value), false, { final:true }); });
+});
+/* 双指捏合放大缩小（拍照端、控制端画面上都行） */
+function bindPinch(clipId){
+  var el = $(clipId), pointers = {}, startDist = 0, startZoom = 1;
+  el.addEventListener('pointerdown', function(ev){
+    pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+    var ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      startDist = Math.hypot(a.x - b.x, a.y - b.y); startZoom = S.zoom;
+      try { el.setPointerCapture(ev.pointerId); } catch(e){}
+    }
+  });
+  el.addEventListener('pointermove', function(ev){
+    if (!pointers[ev.pointerId]) return;
+    pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+    var ids = Object.keys(pointers);
+    if (ids.length === 2 && startDist > 0) {
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      var d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d > 0) setZoom(startZoom * d / startDist, false, {});
+    }
+  });
+  function end(ev){
+    var wasPinch = Object.keys(pointers).length === 2;
+    delete pointers[ev.pointerId];
+    if (wasPinch) { startDist = 0; setZoom(S.zoom, false, { final:true, silent:true }); }
+  }
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+}
+bindPinch('camClip'); bindPinch('ctrlClip');
+updateZoomUI(false);
+
 ['camVideo','remoteVideo'].forEach(function(id){
   $(id).addEventListener('loadedmetadata',layoutFrames);
   $(id).addEventListener('resize',layoutFrames);
@@ -828,6 +987,7 @@ function camSend(msg){
 function broadcastState(){
   camSend({ type:'state', facing:S.facing, torchSupported:S.torchSupported,
             torchOn:S.torchOn, busy:S.busy, aspect:S.aspect, mode:S.mode, mirror:S.mirror,
+            zoom:S.zoom, zoomMin:S.zoomMin, zoomMax:S.zoomMax, zoomHardware:S.zoomHardware,
             recording:S.recording, audioOn:S.audioOn,
             resW: $('camVideo').videoWidth || 0, resH: $('camVideo').videoHeight || 0 });
   $('camTorchLabel').textContent = S.torchSupported ? (S.torchOn ? '闪光灯开' : '闪光灯') : '闪光灯';
@@ -898,7 +1058,7 @@ async function startCamera(){
     video.srcObject = S.stream;
     applyMirror(); /* 按镜像开关显示预览 */
     try { await video.play(); } catch(e){}
-    detectTorch(); broadcastState();
+    detectTorch(); detectZoom(); S.zoom = clampZoom(1); applyZoomTransform(); updateZoomUI(false); broadcastState();
     setStatus('cam', '摄像头已打开，正在生成配对码…');
     var ok = await ensurePeerJS();
     if (!ok) {
@@ -992,6 +1152,7 @@ function handleCamData(msg){
   if (msg.type === 'torch') { setTorch(!!msg.on); return; }
   if (msg.type === 'hello') { broadcastState(); return; }
   if (msg.type === 'mirror') { setMirror(!!msg.mirror,true); toast('控制端把镜像切成'+(msg.mirror?'镜像':'不镜像')+'了。'); broadcastState(); return; }
+  if (msg.type === 'zoom') { setZoom(msg.zoom,true,{silent:true}); return; }
   if (msg.type === 'aspect') { setAspect(msg.aspect,true); toast('控制端把画幅切成 '+(msg.aspect==='original'?'原始':msg.aspect)+' 了。'); broadcastState(); return; }
 }
 
@@ -1021,7 +1182,7 @@ async function switchCamera(){
     applyMirror(); /* 按镜像开关显示预览 */
     try { await video.play(); } catch(e){}
     if (oldStream) oldStream.getTracks().forEach(function(t){ t.stop(); });
-    detectTorch(); broadcastState();
+    detectTorch(); detectZoom(); S.zoom = clampZoom(1); applyHardwareZoom(); applyZoomTransform(); updateZoomUI(false); broadcastState();
     var label = target === 'user' ? '已切换到前置镜头' : '已切换到后置镜头';
     toast(label + '。');
     camSend({ type:'notice', text: label + '。' });
@@ -1109,9 +1270,16 @@ async function shoot(delay, source){
   }
 }
 
-function cropRect(w, h){
+function cropRect(w, h, ignoreZoom){
   var ratio = ASPECTS[S.aspect], sx=0, sy=0, sw=w, sh=h;
   if (ratio) { if (w/h > ratio) { sw=Math.round(h*ratio); sx=Math.round((w-sw)/2); } else { sh=Math.round(w/ratio); sy=Math.round((h-sh)/2); } }
+  /* 数字变焦：再从画幅中心裁出 1/倍率 的范围，与预览缩放看到的一致；
+     硬件变焦时画面本身已放大，不重复裁。录视频中改倍率也会实时生效。 */
+  var z = (!ignoreZoom && !S.zoomHardware && S.zoom > 1) ? S.zoom : 1;
+  if (z > 1) {
+    var zw = Math.max(2, Math.round(sw / z)), zh = Math.max(2, Math.round(sh / z));
+    sx += Math.round((sw - zw) / 2); sy += Math.round((sh - zh) / 2); sw = zw; sh = zh;
+  }
   return { sx:sx, sy:sy, sw:sw, sh:sh };
 }
 function drawCropped(canvas, outW, outH){
@@ -1296,7 +1464,7 @@ async function shootGif(token){
   if (!video.videoWidth) throw new Error('画面还没准备好，等画面出来再按快门。');
   var cover = await capturePhoto();
   doFlash('camFlash'); camSend({ type:'flash' });
-  var c = cropRect(video.videoWidth, video.videoHeight);
+  var c = cropRect(video.videoWidth, video.videoHeight, true);
   var scale = Math.min(1, 1080 / Math.max(c.sw, c.sh));
   var gw = Math.max(2, Math.round(c.sw * scale)), gh = Math.max(2, Math.round(c.sh * scale));
   var canvas = document.createElement('canvas'); canvas.width = gw; canvas.height = gh;
@@ -1395,9 +1563,9 @@ async function startVideoWithDelay(delay){
 function startVideoRecording(){
   var video = $('camVideo');
   if (!video.videoWidth) { toast('画面还没准备好，等画面出来再录。'); return; }
-  var c = cropRect(video.videoWidth, video.videoHeight);
+  var c = cropRect(video.videoWidth, video.videoHeight, true);
   var canvas = document.createElement('canvas');
-  canvas.width = c.sw; canvas.height = c.sh; /* 原始裁切尺寸，不缩放 */
+  canvas.width = c.sw; canvas.height = c.sh; /* 画幅原始尺寸；变焦裁切放大填满，录制中改倍率实时生效 */
   S.recCanvas = canvas;
   drawCropped(canvas, c.sw, c.sh);
   var stream;
@@ -1681,6 +1849,11 @@ function handleCtrlData(msg){
     if (msg.resW && msg.resH) updateQualityLine(msg.resW, msg.resH);
     if (msg.aspect && msg.aspect !== S.aspect) setAspect(msg.aspect,true);
     if (typeof msg.mirror === 'boolean' && msg.mirror !== S.mirror) setMirror(msg.mirror,true); else applyMirror();
+    if (typeof msg.zoomMin === 'number') S.zoomMin = msg.zoomMin;
+    if (typeof msg.zoomMax === 'number') S.zoomMax = msg.zoomMax;
+    if (typeof msg.zoomHardware === 'boolean') S.zoomHardware = msg.zoomHardware;
+    if (typeof msg.zoom === 'number' && Math.abs(msg.zoom - S.zoom) > 0.001) { S.zoom = clampZoom(msg.zoom); }
+    applyZoomTransform(); updateZoomUI(false);
     $('ctrlTorchLabel').textContent = S.remoteTorchOn ? '闪光灯开' : '闪光灯';
     $('btnCtrlTorch').classList.toggle('on', !!S.remoteTorchOn);
     $('btnCtrlShoot').disabled = !!msg.busy && !S.remoteRecording;
