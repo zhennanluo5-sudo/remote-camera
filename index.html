@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<script>/* 强制版本参数防缓存：旧链接自动跳到新版地址 */(function(){try{var V='20261228-zoom1';var q=new URLSearchParams(location.search);if(/^https?:$/.test(location.protocol)&&q.get('v')!==V){q.set('v',V);location.replace(location.pathname+'?'+q.toString()+location.hash);}}catch(e){}})();</script>
+<script>/* 强制版本参数防缓存：旧链接自动跳到新版地址 */(function(){try{var V='20261228-zoom2';var q=new URLSearchParams(location.search);if(/^https?:$/.test(location.protocol)&&q.get('v')!==V){q.set('v',V);location.replace(location.pathname+'?'+q.toString()+location.hash);}}catch(e){}})();</script>
 <meta name="theme-color" content="#0b0b10" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -136,7 +136,8 @@
   .seg button{flex:1;border-radius:999px;font-size:14.5px;min-height:40px;color:var(--muted)}
   .seg button.on{background:var(--pink);color:#fff;font-weight:700}
   .shoot-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
-  .zoom-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .zoom-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;background:rgba(255,92,138,.14);border:1.5px solid var(--pink);border-radius:999px;padding:6px 8px}
+  .zoom-label{flex:0 0 auto;font-size:13px;font-weight:800;color:#fff}
   .zoom-btns{display:flex;gap:5px;flex:1 1 auto;min-width:0}
   .zoom-btns button{flex:1;min-width:0;min-height:38px;padding:0 2px;border-radius:999px;background:var(--panel2);border:1.5px solid var(--line);color:var(--text);font-size:14px;font-weight:700}
   .zoom-btns button.on{border-color:var(--pink);background:rgba(255,92,138,.30);color:#fff}
@@ -325,7 +326,7 @@
       </div>
     </details>
 
-    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 变焦版 2026-12-28</p>
+    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 变焦版2 2026-12-28</p>
   </div>
 </section>
 
@@ -445,6 +446,18 @@
   </div>
   <div class="controls">
     <div class="controls-inner">
+      <div class="zoom-row" id="ctrlZoomRow" aria-label="变焦倍率">
+        <span class="zoom-label">变焦</span>
+        <div class="zoom-btns" id="ctrlZoomBtns">
+          <button type="button" data-zoom="0.5">0.5×</button>
+          <button type="button" data-zoom="1" class="on">1×</button>
+          <button type="button" data-zoom="2">2×</button>
+          <button type="button" data-zoom="3">3×</button>
+          <button type="button" data-zoom="5">5×</button>
+        </div>
+        <input id="ctrlZoomRange" type="range" min="1" max="5" step="0.1" value="1" aria-label="变焦滑杆" />
+        <span class="zoom-val" id="ctrlZoomVal">1.0×</span>
+      </div>
       <div class="seg" id="ctrlModeSeg" role="group" aria-label="模式">
         <button type="button" data-mode="photo" class="on">📷 静图</button>
         <button type="button" data-mode="gif">🎞️ 动图</button>
@@ -462,17 +475,6 @@
         <button type="button" data-delay="0" class="on">立即拍</button>
         <button type="button" data-delay="3">倒计时 3 秒</button>
         <button type="button" data-delay="5">倒计时 5 秒</button>
-      </div>
-      <div class="zoom-row" aria-label="变焦倍率">
-        <div class="zoom-btns" id="ctrlZoomBtns">
-          <button type="button" data-zoom="0.5">0.5×</button>
-          <button type="button" data-zoom="1" class="on">1×</button>
-          <button type="button" data-zoom="2">2×</button>
-          <button type="button" data-zoom="3">3×</button>
-          <button type="button" data-zoom="5">5×</button>
-        </div>
-        <input id="ctrlZoomRange" type="range" min="1" max="5" step="0.1" value="1" aria-label="变焦滑杆" />
-        <span class="zoom-val" id="ctrlZoomVal">1.0×</span>
       </div>
       <div class="shoot-row">
         <button id="btnCtrlGrid" class="side-btn" type="button"><span class="ic">▦</span>网格</button>
