@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<script>/* 强制版本参数防缓存：旧链接自动跳到新版地址 */(function(){try{var V='20261229-light1';var q=new URLSearchParams(location.search);if(/^https?:$/.test(location.protocol)&&q.get('v')!==V){q.set('v',V);location.replace(location.pathname+'?'+q.toString()+location.hash);}}catch(e){}})();</script>
+<script>/* 强制版本参数防缓存：旧链接自动跳到新版地址 */(function(){try{var V='20261229-clean1';var q=new URLSearchParams(location.search);if(/^https?:$/.test(location.protocol)&&q.get('v')!==V){q.set('v',V);location.replace(location.pathname+'?'+q.toString()+location.hash);}}catch(e){}})();</script>
 <meta name="theme-color" content="#0b0b10" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -281,6 +281,42 @@
     .toast{bottom:70px}
     .code-card{left:calc(50% - 106px)}
   }
+
+  /* ===== 界面收纳（2026-12-29）：全屏画面，只留快门/切镜头/镜像/闪光灯 ===== */
+  .controls{padding-top:14px;background:linear-gradient(to top,rgba(0,0,0,.62) 45%,transparent)}
+  .more-panel{display:none;background:rgba(12,12,18,.86);border:1px solid rgba(255,255,255,.18);
+    border-radius:18px;padding:10px 12px 6px;margin-bottom:10px;backdrop-filter:blur(10px)}
+  .more-panel.open{display:block}
+  .more-panel .seg{margin-bottom:6px}
+  .more-panel .bright-row{margin-bottom:6px}
+  .more-panel .side-btn{flex:none;width:100%;flex-direction:row;gap:8px;min-height:42px;
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);border-radius:12px;margin-bottom:8px;color:#fff}
+  .more-panel .quality-line{margin:2px 0 6px}
+  .more-btn.on{color:#ffd60a}.more-btn.on .ic{color:#ffd60a}
+  /* 倍率小圆点悬浮在画面上 */
+  .zoom-row{position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(106px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:25;margin:0;padding:4px;background:rgba(12,12,18,.55);
+    border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px)}
+  .zoom-label,.zoom-row input[type=range],.zoom-val{display:none}
+  .zoom-btns{flex:none;gap:4px}
+  .zoom-btns button{flex:0 0 40px;width:40px;height:40px;min-height:40px;border-radius:50%;
+    font-size:12.5px;background:rgba(255,255,255,.14);border:none;color:#fff}
+  .zoom-btns button.on{background:var(--pink);color:#fff}
+  .controls.more-open .zoom-row{display:none}
+  .bright-badge{position:absolute;top:52px;left:50%;transform:translateX(-50%);z-index:7;
+    background:rgba(12,12,18,.78);border:1px solid rgba(255,214,10,.6);color:#fff;border-radius:999px;
+    padding:6px 16px;font-size:16px;font-weight:800;display:none;pointer-events:none}
+  .bright-badge.show{display:block}
+  .thumb-row{bottom:calc(158px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .progress{bottom:calc(158px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .toast{bottom:calc(172px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media (orientation:landscape) and (max-height:600px){
+    .zoom-row{left:auto;right:222px;transform:none;bottom:14px}
+    .controls{width:150px;padding:14px 8px 8px}
+    .topbar{right:150px}
+    .more-panel{position:fixed;right:158px;bottom:10px;width:min(340px,60vw);max-height:92dvh;overflow:auto}
+  }
 </style>
 </head>
 <body>
@@ -333,7 +369,7 @@
       </div>
     </details>
 
-    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 亮度闪光版 2026-12-29</p>
+    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 界面收纳版 2026-12-29</p>
   </div>
 </section>
 
@@ -2276,6 +2312,78 @@ $('btnCtrlGrid').addEventListener('click', function(){
     cleanupCamera(); cleanupControlPeer();
   });
 })();
+})();
+</script>
+
+<script>
+/* 界面收纳：模式/画幅/倒计时/亮度/网格/画质收进「更多」，倍率小圆点，点画面上下滑调亮度 */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id);}
+[['cam','camClip','camBrightRange'],['ctrl','ctrlClip','ctrlBrightRange']].forEach(function(cfg){
+  var p=cfg[0], clip=$(cfg[1]), bright=$(cfg[2]);
+  var modeSeg=$(p+'ModeSeg'); if(!modeSeg||!clip) return;
+  var inner=modeSeg.parentNode;
+  var shootRow=inner.querySelector('.shoot-row');
+  var panel=document.createElement('div');
+  panel.className='more-panel'; panel.id=p+'MorePanel';
+  inner.insertBefore(panel,shootRow);
+  [modeSeg,$(p+'AspectSeg'),$(p+'DelaySeg'),
+   bright?bright.parentNode:null,
+   $(p==='cam'?'btnCamGrid':'btnCtrlGrid'),
+   $(p+'Quality')?$(p+'Quality').parentNode:null
+  ].forEach(function(el){ if(el) panel.appendChild(el); });
+  var more=document.createElement('button');
+  more.type='button'; more.className='side-btn more-btn'; more.id=p+'MoreBtn';
+  more.setAttribute('aria-expanded','false');
+  more.innerHTML='<span class="ic">•••</span><span>更多</span>';
+  var cancel=$(p==='cam'?'btnCamCancel':'btnCtrlCancel');
+  shootRow.insertBefore(more,cancel||null);
+  more.addEventListener('click',function(){
+    var open=panel.classList.toggle('open');
+    var controls=inner.parentNode;
+    if(controls) controls.classList.toggle('more-open',open);
+    more.classList.toggle('on',open);
+    more.setAttribute('aria-expanded',open?'true':'false');
+    more.querySelector('span:last-child').textContent=open?'收起':'更多';
+  });
+  /* 亮度：单指在画面上下滑（双指捏合变焦不受影响） */
+  var badge=document.createElement('div');
+  badge.className='bright-badge'; clip.parentNode.appendChild(badge);
+  var active={}, startY=0, startVal=0, sliding=false, badgeTimer=null;
+  function showBadge(v){
+    badge.textContent='☀️ '+(v>0?'+':'')+v.toFixed(1);
+    badge.classList.add('show');
+    clearTimeout(badgeTimer);
+    badgeTimer=setTimeout(function(){badge.classList.remove('show');},700);
+  }
+  clip.addEventListener('pointerdown',function(ev){
+    active[ev.pointerId]=true;
+    if(Object.keys(active).length===1){
+      startY=ev.clientY; startVal=bright?parseFloat(bright.value)||0:0; sliding=false;
+    } else { sliding=false; }
+  });
+  clip.addEventListener('pointermove',function(ev){
+    if(!active[ev.pointerId]||Object.keys(active).length!==1||!bright||bright.disabled) return;
+    var dy=startY-ev.clientY;
+    if(!sliding && Math.abs(dy)<14) return;
+    sliding=true;
+    var v=Math.max(-2,Math.min(2,startVal+dy/110));
+    v=Math.round(v*10)/10;
+    if(parseFloat(bright.value)!==v){
+      bright.value=v;
+      bright.dispatchEvent(new Event('input',{bubbles:true}));
+      showBadge(v);
+    }
+  });
+  function end(ev){
+    delete active[ev.pointerId];
+    if(sliding && bright) bright.dispatchEvent(new Event('change',{bubbles:true}));
+    sliding=false;
+  }
+  clip.addEventListener('pointerup',end);
+  clip.addEventListener('pointercancel',end);
+});
 })();
 </script>
 </body>
