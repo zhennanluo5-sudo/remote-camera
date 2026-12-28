@@ -4,6 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<script>/* 强制版本参数防缓存：旧链接自动跳到新版地址 */(function(){try{var V='20261228-mirror2';var q=new URLSearchParams(location.search);if(/^https?:$/.test(location.protocol)&&q.get('v')!==V){q.set('v',V);location.replace(location.pathname+'?'+q.toString()+location.hash);}}catch(e){}})();</script>
 <meta name="theme-color" content="#0b0b10" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -131,12 +135,14 @@
   .seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px}
   .seg button{flex:1;border-radius:999px;font-size:14.5px;min-height:40px;color:var(--muted)}
   .seg button.on{background:var(--pink);color:#fff;font-weight:700}
-  .shoot-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .side-btn{flex:0 0 62px;display:flex;flex-direction:column;align-items:center;gap:2px;
-    font-size:12px;color:var(--muted);min-height:58px;justify-content:center;border-radius:14px}
+  .shoot-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+  .side-btn{flex:0 0 50px;display:flex;flex-direction:column;align-items:center;gap:2px;
+    font-size:11.5px;color:var(--muted);min-height:58px;justify-content:center;border-radius:14px;padding:0}
+  .mirror-btn{background:var(--panel2);border:1.5px solid var(--line);color:var(--text);font-weight:700}
+  .mirror-btn.on{border-color:var(--pink);background:rgba(255,92,138,.28);color:#fff}
   .side-btn .ic{font-size:24px;line-height:1;color:var(--text)}
   .side-btn.on{color:var(--pink)} .side-btn.on .ic{color:var(--pink)}
-  .shutter{flex:0 0 auto;width:78px;height:78px;border-radius:50%;border:5px solid #fff;
+  .shutter{flex:0 0 auto;width:72px;height:72px;border-radius:50%;border:5px solid #fff;
     background:var(--pink);margin:0 auto}
   .shutter:disabled{background:#7a4356}
   .thumb-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
@@ -310,7 +316,7 @@
       </div>
     </details>
 
-    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 镜像开关版 2026-12-28</p>
+    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 镜像开关版2 2026-12-28</p>
   </div>
 </section>
 
@@ -358,10 +364,6 @@
         <button type="button" data-aspect="4:3">4:3</button>
         <button type="button" data-aspect="16:9">16:9</button>
       </div>
-      <div class="seg" id="camMirrorSeg" role="group" aria-label="镜像">
-        <button type="button" data-mirror="1" class="on">🪞 镜像</button>
-        <button type="button" data-mirror="0">不镜像</button>
-      </div>
       <div class="seg" id="camDelaySeg" role="group" aria-label="倒计时">
         <button type="button" data-delay="0" class="on">立即拍</button>
         <button type="button" data-delay="3">倒计时 3 秒</button>
@@ -370,6 +372,7 @@
       <div class="shoot-row">
         <button id="btnCamGrid" class="side-btn" type="button"><span class="ic">▦</span>网格</button>
         <button id="btnCamTorch" class="side-btn" type="button"><span class="ic">⚡</span><span id="camTorchLabel">闪光灯</span></button>
+        <button id="btnCamMirror" class="side-btn mirror-btn on" type="button" aria-pressed="true" aria-label="镜像开关"><span class="ic">🪞</span><span id="camMirrorLabel">镜像开</span></button>
         <button id="btnCamShoot" class="shutter" type="button" aria-label="拍照"></button>
         <button id="btnCamSwitch" class="side-btn" type="button"><span class="ic">🔄</span>切镜头</button>
         <button id="btnCamCancel" class="side-btn" type="button" style="visibility:hidden"><span class="ic">✕</span>取消</button>
@@ -433,10 +436,6 @@
         <button type="button" data-aspect="4:3">4:3</button>
         <button type="button" data-aspect="16:9">16:9</button>
       </div>
-      <div class="seg" id="ctrlMirrorSeg" role="group" aria-label="镜像">
-        <button type="button" data-mirror="1" class="on">🪞 镜像</button>
-        <button type="button" data-mirror="0">不镜像</button>
-      </div>
       <div class="seg" id="ctrlDelaySeg" role="group" aria-label="倒计时">
         <button type="button" data-delay="0" class="on">立即拍</button>
         <button type="button" data-delay="3">倒计时 3 秒</button>
@@ -445,6 +444,7 @@
       <div class="shoot-row">
         <button id="btnCtrlGrid" class="side-btn" type="button"><span class="ic">▦</span>网格</button>
         <button id="btnCtrlTorch" class="side-btn" type="button"><span class="ic">⚡</span><span id="ctrlTorchLabel">闪光灯</span></button>
+        <button id="btnCtrlMirror" class="side-btn mirror-btn on" type="button" aria-pressed="true" aria-label="镜像开关"><span class="ic">🪞</span><span id="ctrlMirrorLabel">镜像开</span></button>
         <button id="btnCtrlShoot" class="shutter" type="button" aria-label="远程拍照"></button>
         <button id="btnCtrlSwitch" class="side-btn" type="button"><span class="ic">🔄</span>切镜头</button>
         <button id="btnCtrlCancel" class="side-btn" type="button" style="visibility:hidden"><span class="ic">✕</span>取消</button>
@@ -729,8 +729,11 @@ function setAspect(a,fromRemote){
 });
 function applyMirror(){
   ['camVideo','remoteVideo'].forEach(function(id){ $(id).classList.toggle('mirror', !!S.mirror); });
-  ['camMirrorSeg','ctrlMirrorSeg'].forEach(function(id){
-    $(id).querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', (b.getAttribute('data-mirror')==='1')===!!S.mirror); });
+  [['btnCamMirror','camMirrorLabel'],['btnCtrlMirror','ctrlMirrorLabel']].forEach(function(pair){
+    var b=$(pair[0]); if(!b) return;
+    b.classList.toggle('on', !!S.mirror);
+    b.setAttribute('aria-pressed', S.mirror?'true':'false');
+    $(pair[1]).textContent = S.mirror?'镜像开':'镜像关';
   });
 }
 function setMirror(on,fromRemote){
@@ -743,10 +746,8 @@ function setMirror(on,fromRemote){
     toast(on?'已切换为镜像，预览和保存一致。':'已切换为不镜像，预览和保存一致。');
   }
 }
-['camMirrorSeg','ctrlMirrorSeg'].forEach(function(id){
-  $(id).querySelectorAll('button').forEach(function(btn){
-    btn.addEventListener('click',function(){setMirror(btn.getAttribute('data-mirror')==='1',false);});
-  });
+['btnCamMirror','btnCtrlMirror'].forEach(function(id){
+  $(id).addEventListener('click',function(){setMirror(!S.mirror,false);});
 });
 applyMirror();
 ['camVideo','remoteVideo'].forEach(function(id){
