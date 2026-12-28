@@ -310,7 +310,7 @@
       </div>
     </details>
 
-    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 前后镜像版 2026-12-28</p>
+    <p class="foot"><span id="signalInfo"></span><br>独立网页版 · 镜像开关版 2026-12-28</p>
   </div>
 </section>
 
@@ -357,6 +357,10 @@
         <button type="button" data-aspect="1:1">1:1</button>
         <button type="button" data-aspect="4:3">4:3</button>
         <button type="button" data-aspect="16:9">16:9</button>
+      </div>
+      <div class="seg" id="camMirrorSeg" role="group" aria-label="镜像">
+        <button type="button" data-mirror="1" class="on">🪞 镜像</button>
+        <button type="button" data-mirror="0">不镜像</button>
       </div>
       <div class="seg" id="camDelaySeg" role="group" aria-label="倒计时">
         <button type="button" data-delay="0" class="on">立即拍</button>
@@ -428,6 +432,10 @@
         <button type="button" data-aspect="1:1">1:1</button>
         <button type="button" data-aspect="4:3">4:3</button>
         <button type="button" data-aspect="16:9">16:9</button>
+      </div>
+      <div class="seg" id="ctrlMirrorSeg" role="group" aria-label="镜像">
+        <button type="button" data-mirror="1" class="on">🪞 镜像</button>
+        <button type="button" data-mirror="0">不镜像</button>
       </div>
       <div class="seg" id="ctrlDelaySeg" role="group" aria-label="倒计时">
         <button type="button" data-delay="0" class="on">立即拍</button>
@@ -564,7 +572,7 @@ var S = {
   ctrlBusy: false, ctrlPhotos: [], remoteFacing: 'environment',
   remoteTorchSupported: false, remoteTorchOn: false, connecting: false,
   /* 心跳 */
-  heartbeat: null, lastPong: 0, aspect: '9:16', mode: 'photo',
+  heartbeat: null, lastPong: 0, aspect: '9:16', mode: 'photo', mirror: true,
   recording: false, recStart: 0, recTimer: null, recorder: null, recChunks: [],
   recCanvas: null, recDrawTimer: null, audioOn: false, audioStream: null,
   remoteRecording: false, remoteMode: 'photo', remoteAudioOn: false, gifBusy: false
@@ -719,6 +727,28 @@ function setAspect(a,fromRemote){
     btn.addEventListener('click',function(){setAspect(btn.getAttribute('data-aspect'),false);});
   });
 });
+function applyMirror(){
+  ['camVideo','remoteVideo'].forEach(function(id){ $(id).classList.toggle('mirror', !!S.mirror); });
+  ['camMirrorSeg','ctrlMirrorSeg'].forEach(function(id){
+    $(id).querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', (b.getAttribute('data-mirror')==='1')===!!S.mirror); });
+  });
+}
+function setMirror(on,fromRemote){
+  on=!!on;
+  if(S.recording||S.remoteRecording){ if(!fromRemote) toast('正在录视频，停止后再切换镜像。'); return; }
+  S.mirror=on; applyMirror();
+  if(!fromRemote){
+    if(S.role==='camera'){broadcastState();}
+    else if(S.role==='control'){ctrlSend({type:'mirror',mirror:on});}
+    toast(on?'已切换为镜像，预览和保存一致。':'已切换为不镜像，预览和保存一致。');
+  }
+}
+['camMirrorSeg','ctrlMirrorSeg'].forEach(function(id){
+  $(id).querySelectorAll('button').forEach(function(btn){
+    btn.addEventListener('click',function(){setMirror(btn.getAttribute('data-mirror')==='1',false);});
+  });
+});
+applyMirror();
 ['camVideo','remoteVideo'].forEach(function(id){
   $(id).addEventListener('loadedmetadata',layoutFrames);
   $(id).addEventListener('resize',layoutFrames);
@@ -796,7 +826,7 @@ function camSend(msg){
 }
 function broadcastState(){
   camSend({ type:'state', facing:S.facing, torchSupported:S.torchSupported,
-            torchOn:S.torchOn, busy:S.busy, aspect:S.aspect, mode:S.mode,
+            torchOn:S.torchOn, busy:S.busy, aspect:S.aspect, mode:S.mode, mirror:S.mirror,
             recording:S.recording, audioOn:S.audioOn,
             resW: $('camVideo').videoWidth || 0, resH: $('camVideo').videoHeight || 0 });
   $('camTorchLabel').textContent = S.torchSupported ? (S.torchOn ? '闪光灯开' : '闪光灯') : '闪光灯';
@@ -865,7 +895,7 @@ async function startCamera(){
     S.stream = await openCameraStream(S.facing);
     var video = $('camVideo');
     video.srcObject = S.stream;
-    video.classList.add('mirror'); /* 前后摄像头预览都自动镜像 */
+    applyMirror(); /* 按镜像开关显示预览 */
     try { await video.play(); } catch(e){}
     detectTorch(); broadcastState();
     setStatus('cam', '摄像头已打开，正在生成配对码…');
@@ -960,6 +990,7 @@ function handleCamData(msg){
   if (msg.type === 'switch-camera') { switchCamera(); return; }
   if (msg.type === 'torch') { setTorch(!!msg.on); return; }
   if (msg.type === 'hello') { broadcastState(); return; }
+  if (msg.type === 'mirror') { setMirror(!!msg.mirror,true); toast('控制端把镜像切成'+(msg.mirror?'镜像':'不镜像')+'了。'); broadcastState(); return; }
   if (msg.type === 'aspect') { setAspect(msg.aspect,true); toast('控制端把画幅切成 '+(msg.aspect==='original'?'原始':msg.aspect)+' 了。'); broadcastState(); return; }
 }
 
@@ -986,7 +1017,7 @@ async function switchCamera(){
     S.stream = newStream; S.facing = target; S.torchOn = false;
     var video = $('camVideo');
     video.srcObject = newStream;
-    video.classList.add('mirror'); /* 前后摄像头预览都自动镜像 */
+    applyMirror(); /* 按镜像开关显示预览 */
     try { await video.play(); } catch(e){}
     if (oldStream) oldStream.getTracks().forEach(function(t){ t.stop(); });
     detectTorch(); broadcastState();
@@ -1091,7 +1122,7 @@ function drawCropped(canvas, outW, outH){
   if (canvas.height !== outH) canvas.height = outH;
   var ctx = canvas.getContext('2d');
   ctx.save();
-  ctx.translate(outW, 0); ctx.scale(-1, 1); /* 前后摄像头保存的静图/动图/视频都与预览一致镜像 */
+  if (S.mirror) { ctx.translate(outW, 0); ctx.scale(-1, 1); } /* 保存的静图/动图/视频与预览镜像开关一致 */
   ctx.drawImage(video, c.sx, c.sy, c.sw, c.sh, 0, 0, outW, outH);
   ctx.restore();
   return true;
@@ -1589,7 +1620,7 @@ async function connectControl(){
       call.on('stream', function(remoteStream){
         var video = $('remoteVideo');
         video.srcObject = remoteStream;
-        video.classList.add('mirror'); /* 控制端与拍照端同步镜像 */
+        applyMirror(); /* 按镜像开关显示预览 */
         var p = video.play(); if (p && p.catch) p.catch(function(){});
         $('ctrlWaiting').classList.remove('show');
         setStatus('ctrl', '已连接，能看到画面了', true);
@@ -1648,7 +1679,7 @@ function handleCtrlData(msg){
     updateAudioUI(); updateShutterUI();
     if (msg.resW && msg.resH) updateQualityLine(msg.resW, msg.resH);
     if (msg.aspect && msg.aspect !== S.aspect) setAspect(msg.aspect,true);
-    $('remoteVideo').classList.add('mirror'); /* 控制端与拍照端同步镜像 */
+    if (typeof msg.mirror === 'boolean' && msg.mirror !== S.mirror) setMirror(msg.mirror,true); else applyMirror();
     $('ctrlTorchLabel').textContent = S.remoteTorchOn ? '闪光灯开' : '闪光灯';
     $('btnCtrlTorch').classList.toggle('on', !!S.remoteTorchOn);
     $('btnCtrlShoot').disabled = !!msg.busy && !S.remoteRecording;
